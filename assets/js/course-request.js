@@ -5,26 +5,15 @@
   var IMG = "assets/img/optimized/";
 
   var INSTRUCTORS = {
-    "sara-moradi": "سارا مرادی",
-    "hossein-karimi": "حسین کریمی",
-    "mina-ahmadi": "مینا احمدی",
-    "reza-fallahi": "رضا فلاحی"
+    "mohammadreza-ghoddousi": "دکتر محمدرضا قدوسی"
   };
 
   var INSTRUCTOR_PHOTOS = {
-    "sara-moradi": "instructor-sara.webp",
-    "hossein-karimi": "instructor-hossein.webp",
-    "mina-ahmadi": "instructor-mina.webp",
-    "reza-fallahi": "instructor-reza.webp"
+    "mohammadreza-ghoddousi": "instructor-ghoddousi.svg"
   };
 
   var COURSES = {
-    "ai-for-managers": { title: "هوش مصنوعی برای مدیران", image: "course-ai.webp", instructors: ["sara-moradi", "reza-fallahi"] },
-    "ai-data-driven-decisions": { title: "تصمیم‌گیری داده‌محور با هوش مصنوعی", image: "course-data.webp", instructors: ["sara-moradi", "reza-fallahi"] },
-    "managerial-accounting": { title: "حسابداری مدیریتی برای غیرمالی‌ها", image: "course-accounting.webp", instructors: ["hossein-karimi"] },
-    "financial-analysis": { title: "تحلیل مالی پیشرفته", image: "course-finance.webp", instructors: ["hossein-karimi"] },
-    "tax-and-budgeting": { title: "مالیات و بودجه‌ریزی سازمانی", image: "course-tax.webp", instructors: ["hossein-karimi"] },
-    "leadership-skills": { title: "مهارت‌های رهبری سازمانی", image: "course-leadership.webp", instructors: ["mina-ahmadi"] }
+    "ai-applications-for-managers": { title: "کاربردهای هوش مصنوعی برای مدیران", image: "course-ai.webp", instructors: ["mohammadreza-ghoddousi"] }
   };
 
   var F = window.TaraForm;

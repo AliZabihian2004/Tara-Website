@@ -150,7 +150,7 @@
     avatars.textContent = "";
     c.instructors.forEach(function (p) {
       var img = document.createElement("img");
-      img.src = "assets/img/optimized/instructor-" + p.slug.split("-")[0] + ".webp";
+      img.src = "assets/img/optimized/" + p.photo;
       img.alt = "";
       img.width = img.height = 32;
       avatars.appendChild(img);

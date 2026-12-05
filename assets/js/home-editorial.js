@@ -35,11 +35,10 @@
       byCat[cat] = (byCat[cat] || 0) + 1;
     });
 
-    var stats = [
-      { label: "دوره", value: cards.length },
-      { label: "ساعت آموزش", value: hours },
-      { label: "مدرس", value: Object.keys(people).length }
-    ];
+    var stats = [{ label: "دوره", value: cards.length }];
+    // Courses without a published duration contribute nothing; skip the stat rather than show zero
+    if (hours > 0) { stats.push({ label: "ساعت آموزش", value: hours }); }
+    stats.push({ label: "مدرس", value: Object.keys(people).length });
     var statsEl = glance.querySelector("[data-glance-stats]");
     var statNodes = stats.map(function (s) {
       var wrap = document.createElement("div");
@@ -136,9 +135,12 @@
       field("tag").textContent = c.tag;
       field("title").textContent = c.title;
       field("desc").textContent = c.desc;
-      field("hours").textContent = c.hours;
-      field("sessions").textContent = c.sessions;
-      field("level").textContent = c.level;
+      // Facts a course does not specify are hidden rather than shown empty
+      ["hours", "sessions", "level"].forEach(function (name) {
+        var el = field(name);
+        el.textContent = c[name] || "";
+        el.parentNode.hidden = !c[name];
+      });
       var ins = field("instructors");
       ins.textContent = "";
       c.instructors.forEach(function (p, i) {

@@ -215,3 +215,7 @@
 @media (prefers-reduced-motion: reduce) {
   .learn-grid .feature:hover { transform: none; }
 }
+
+/* Syllabus rows with no sub-topics: not expandable */
+.curriculum-item__head--static { cursor: default; }
+.curriculum-item__head--static:hover { background: none; }

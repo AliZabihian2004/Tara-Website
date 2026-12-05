@@ -10,12 +10,13 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import auth
-from .catalog import COURSES, INSTRUCTORS
+from .catalog import COURSES, INSTRUCTOR_DEFAULTS, INSTRUCTORS
 from .db import init_schema, pool
 
 PHONE_PATTERN = re.compile(r"^(\+98|0098|0)9\d{9}$")
@@ -58,7 +59,10 @@ def healthz():
 
 @app.get("/api/catalog")
 def catalog():
-    return {"courses": COURSES, "instructors": INSTRUCTORS}
+    # Instructor names as edited in the panel
+    with pool.connection() as conn:
+        names = {p["slug"]: p["name"] for p in _profiles(conn)}
+    return {"courses": COURSES, "instructors": names}
 
 
 # ---------- Public: course request + consultation forms ----------
@@ -137,7 +141,7 @@ def create_ticket(body: TicketIn):
                                   instructor_slug, instructor_name, phone, message)
                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id, tracking_code""",
             (first_name, last_name, national_id, company, body.course, course["title"],
-             body.instructor, INSTRUCTORS[body.instructor], phone, message),
+             body.instructor, _instructor_name(conn, body.instructor), phone, message),
         ).fetchone()
     return {"id": row["id"], "tracking_code": row["tracking_code"]}
 
@@ -716,6 +720,310 @@ def replace_sessions(slug: str, body: SessionsIn, _: dict = Depends(auth.require
                 (slug, s.starts_at, s.title.strip()),
             )
         return _schedule(conn, slug)
+
+
+# ---------- Course galleries ----------
+# Photos live in Postgres (the site folder is mounted read-only). The panel resizes and re-encodes
+# each photo in the browser before upload; the server still checks the real file type and size.
+
+MAX_PHOTO_BYTES = 3 * 1024 * 1024
+MAX_PHOTOS = 30
+CAPTION_MAX = 150
+
+
+def _sniff_image(data: bytes) -> str | None:
+    """Content type from the file's magic bytes, ignoring whatever the client declared."""
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def _photo_json(row: dict) -> dict:
+    return {"id": row["id"], "caption": row["caption"], "url": f"/api/gallery/{row['id']}"}
+
+
+def _photos(conn, slug: str) -> list[dict]:
+    rows = conn.execute(
+        "SELECT id, caption FROM course_photos WHERE course_slug = %s ORDER BY position, id", (slug,)
+    ).fetchall()
+    return [_photo_json(row) for row in rows]
+
+
+@app.get("/api/courses/{slug}/gallery")
+def course_gallery(slug: str):
+    if slug not in COURSES:
+        raise HTTPException(status_code=404, detail="not_found")
+    with pool.connection() as conn:
+        return _photos(conn, slug)
+
+
+@app.get("/api/gallery/{photo_id}")
+def gallery_photo(photo_id: int):
+    with pool.connection() as conn:
+        row = conn.execute("SELECT content_type, data FROM course_photos WHERE id = %s", (photo_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="not_found")
+    # A photo's bytes never change for its id (replacing one means a new upload), so it can be cached forever
+    return Response(
+        content=bytes(row["data"]),
+        media_type=row["content_type"],
+        headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.get("/api/admin/galleries")
+def list_galleries(_: dict = Depends(auth.require_admin)):
+    with pool.connection() as conn:
+        return [{"slug": slug, "title": course["title"], "photos": _photos(conn, slug)} for slug, course in COURSES.items()]
+
+
+def _insert_photo(slug: str, content_type: str, data: bytes) -> dict | None:
+    """Append a photo to the course; None when the course already has MAX_PHOTOS."""
+    with pool.connection() as conn, conn.transaction():
+        # Serialise uploads per course so the count check and the next position can't race
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"course_photos:{slug}",))
+        stats = conn.execute(
+            "SELECT count(*) AS n, coalesce(max(position), -1) AS last FROM course_photos WHERE course_slug = %s",
+            (slug,),
+        ).fetchone()
+        if stats["n"] >= MAX_PHOTOS:
+            return None
+        row = conn.execute(
+            """INSERT INTO course_photos (course_slug, position, content_type, data) VALUES (%s, %s, %s, %s)
+               RETURNING id, caption""",
+            (slug, stats["last"] + 1, content_type, data),
+        ).fetchone()
+    return _photo_json(row)
+
+
+async def _read_image(request: Request) -> tuple[bytes, str] | JSONResponse:
+    """The raw request body as (bytes, content type), or the 422 response explaining why it was refused."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_PHOTO_BYTES:
+        return JSONResponse({"errors": {"file": "too_large"}}, status_code=422)
+    # Read in chunks so a body without (or lying about) Content-Length still can't exceed the limit
+    chunks: list[bytes] = []
+    size = 0
+    async for chunk in request.stream():
+        size += len(chunk)
+        if size > MAX_PHOTO_BYTES:
+            return JSONResponse({"errors": {"file": "too_large"}}, status_code=422)
+        chunks.append(chunk)
+    data = b"".join(chunks)
+
+    if not data:
+        return JSONResponse({"errors": {"file": "empty"}}, status_code=422)
+    content_type = _sniff_image(data)
+    if content_type is None:
+        return JSONResponse({"errors": {"file": "unsupported_type"}}, status_code=422)
+    return data, content_type
+
+
+@app.post("/api/admin/courses/{slug}/gallery", status_code=201)
+async def upload_photo(slug: str, request: Request, _: dict = Depends(auth.require_admin)):
+    if slug not in COURSES:
+        return JSONResponse({"errors": {"course": "invalid"}}, status_code=422)
+
+    upload = await _read_image(request)
+    if isinstance(upload, JSONResponse):
+        return upload
+    data, content_type = upload
+
+    photo = await run_in_threadpool(_insert_photo, slug, content_type, data)
+    if photo is None:
+        return JSONResponse({"errors": {"photos": "too_many"}}, status_code=422)
+    return photo
+
+
+class PhotoUpdate(BaseModel):
+    caption: str
+
+
+@app.patch("/api/admin/gallery/{photo_id}")
+def update_photo(photo_id: int, body: PhotoUpdate, _: dict = Depends(auth.require_admin)):
+    caption = body.caption.strip()
+    if len(caption) > CAPTION_MAX:
+        return JSONResponse({"errors": {"caption": "too_long"}}, status_code=422)
+    with pool.connection() as conn:
+        row = conn.execute(
+            "UPDATE course_photos SET caption = %s WHERE id = %s RETURNING id, caption", (caption, photo_id)
+        ).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="not_found")
+    return _photo_json(row)
+
+
+class PhotoOrder(BaseModel):
+    ids: list[int]
+
+
+@app.put("/api/admin/courses/{slug}/gallery/order")
+def reorder_photos(slug: str, body: PhotoOrder, _: dict = Depends(auth.require_admin)):
+    if slug not in COURSES:
+        return JSONResponse({"errors": {"course": "invalid"}}, status_code=422)
+    with pool.connection() as conn, conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"course_photos:{slug}",))
+        current = {row["id"] for row in conn.execute(
+            "SELECT id FROM course_photos WHERE course_slug = %s", (slug,)
+        ).fetchall()}
+        # Must be a permutation of exactly this course's photos
+        if len(body.ids) != len(set(body.ids)) or set(body.ids) != current:
+            return JSONResponse({"errors": {"ids": "mismatch"}}, status_code=422)
+        for position, photo_id in enumerate(body.ids):
+            conn.execute("UPDATE course_photos SET position = %s WHERE id = %s", (position, photo_id))
+        return _photos(conn, slug)
+
+
+@app.delete("/api/admin/gallery/{photo_id}", status_code=204)
+def delete_photo(photo_id: int, _: dict = Depends(auth.require_admin)):
+    with pool.connection() as conn:
+        deleted = conn.execute("DELETE FROM course_photos WHERE id = %s RETURNING id", (photo_id,)).fetchone()
+    if not deleted:
+        raise HTTPException(status_code=404, detail="not_found")
+    return Response(status_code=204)
+
+
+# ---------- Instructor profiles ----------
+# Edited in the panel and shown wherever an instructor appears on the site. Without a row,
+# the name from INSTRUCTORS and the defaults in INSTRUCTOR_DEFAULTS apply.
+
+PROFILE_LIMITS = {"name": 80, "role": 100, "intro": 300, "about": 3000, "experience": 60, "education": 120}
+MAX_CREDENTIALS = 12
+CREDENTIAL_MAX = 200
+PROFILE_COLUMNS = "slug, name, role, intro, about, credentials, experience, education, photo_type, photo_version"
+
+
+def _profile(slug: str, row: dict | None) -> dict:
+    defaults = INSTRUCTOR_DEFAULTS.get(slug, {})
+    default_photo = f"/assets/img/optimized/{defaults['photo']}" if defaults.get("photo") else None
+    if row is None:
+        return {
+            "slug": slug, "name": INSTRUCTORS[slug], "role": defaults.get("role", ""),
+            "intro": defaults.get("intro", ""), "about": "", "credentials": [],
+            "experience": "", "education": "", "photo_url": None, "default_photo_url": default_photo,
+        }
+    return {
+        "slug": slug, "name": row["name"], "role": row["role"], "intro": row["intro"], "about": row["about"],
+        "credentials": list(row["credentials"]), "experience": row["experience"], "education": row["education"],
+        # The version in the URL changes with every new photo, so browsers never show a stale one
+        "photo_url": f"/api/instructors/{slug}/photo?v={row['photo_version']}" if row["photo_type"] else None,
+        "default_photo_url": default_photo,
+    }
+
+
+def _profiles(conn) -> list[dict]:
+    rows = {row["slug"]: row for row in conn.execute(f"SELECT {PROFILE_COLUMNS} FROM instructor_profiles").fetchall()}
+    return [_profile(slug, rows.get(slug)) for slug in INSTRUCTORS]
+
+
+def _instructor_name(conn, slug: str) -> str:
+    row = conn.execute("SELECT name FROM instructor_profiles WHERE slug = %s", (slug,)).fetchone()
+    return row["name"] if row else INSTRUCTORS[slug]
+
+
+@app.get("/api/instructors")
+def instructor_profiles():
+    with pool.connection() as conn:
+        return {p["slug"]: p for p in _profiles(conn)}
+
+
+@app.get("/api/instructors/{slug}/photo")
+def instructor_photo(slug: str):
+    with pool.connection() as conn:
+        row = conn.execute("SELECT photo, photo_type FROM instructor_profiles WHERE slug = %s", (slug,)).fetchone()
+    if not row or row["photo"] is None:
+        raise HTTPException(status_code=404, detail="not_found")
+    return Response(
+        content=bytes(row["photo"]),
+        media_type=row["photo_type"],
+        headers={"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+@app.get("/api/admin/instructors")
+def list_instructor_profiles(_: dict = Depends(auth.require_admin)):
+    with pool.connection() as conn:
+        return _profiles(conn)
+
+
+class ProfileIn(BaseModel):
+    name: str
+    role: str = ""
+    intro: str = ""
+    about: str = ""
+    credentials: list[str] = []
+    experience: str = ""
+    education: str = ""
+
+
+@app.put("/api/admin/instructors/{slug}")
+def update_instructor_profile(slug: str, body: ProfileIn, _: dict = Depends(auth.require_admin)):
+    if slug not in INSTRUCTORS:
+        raise HTTPException(status_code=404, detail="not_found")
+    fields = {key: getattr(body, key).strip() for key in PROFILE_LIMITS}
+    # Blank paragraphs collapse to a single empty line between them
+    fields["about"] = re.sub(r"\n{3,}", "\n\n", fields["about"].replace("\r\n", "\n"))
+    credentials = [c.strip() for c in body.credentials if c.strip()]
+
+    errors = {key: "too_long" for key, limit in PROFILE_LIMITS.items() if len(fields[key]) > limit}
+    if len(fields["name"]) < 2:
+        errors["name"] = "invalid"
+    if len(credentials) > MAX_CREDENTIALS:
+        errors["credentials"] = "too_many"
+    elif any(len(c) > CREDENTIAL_MAX for c in credentials):
+        errors["credentials"] = "too_long"
+    if errors:
+        return JSONResponse({"errors": errors}, status_code=422)
+
+    with pool.connection() as conn:
+        row = conn.execute(
+            f"""INSERT INTO instructor_profiles (slug, name, role, intro, about, credentials, experience, education)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, intro = EXCLUDED.intro,
+                  about = EXCLUDED.about, credentials = EXCLUDED.credentials, experience = EXCLUDED.experience,
+                  education = EXCLUDED.education, updated_at = now()
+                RETURNING {PROFILE_COLUMNS}""",
+            (slug, fields["name"], fields["role"], fields["intro"], fields["about"], credentials,
+             fields["experience"], fields["education"]),
+        ).fetchone()
+    return _profile(slug, row)
+
+
+def _save_instructor_photo(slug: str, data: bytes | None, content_type: str | None) -> dict:
+    """Set (or with None, remove) the photo, creating the profile from the defaults if it has no row yet."""
+    defaults = _profile(slug, None)
+    with pool.connection() as conn:
+        row = conn.execute(
+            f"""INSERT INTO instructor_profiles (slug, name, role, intro, photo, photo_type, photo_version)
+                VALUES (%s, %s, %s, %s, %s, %s, 1)
+                ON CONFLICT (slug) DO UPDATE SET photo = EXCLUDED.photo, photo_type = EXCLUDED.photo_type,
+                  photo_version = instructor_profiles.photo_version + 1, updated_at = now()
+                RETURNING {PROFILE_COLUMNS}""",
+            (slug, defaults["name"], defaults["role"], defaults["intro"], data, content_type),
+        ).fetchone()
+    return _profile(slug, row)
+
+
+@app.put("/api/admin/instructors/{slug}/photo")
+async def upload_instructor_photo(slug: str, request: Request, _: dict = Depends(auth.require_admin)):
+    if slug not in INSTRUCTORS:
+        raise HTTPException(status_code=404, detail="not_found")
+    upload = await _read_image(request)
+    if isinstance(upload, JSONResponse):
+        return upload
+    data, content_type = upload
+    return await run_in_threadpool(_save_instructor_photo, slug, data, content_type)
+
+
+@app.delete("/api/admin/instructors/{slug}/photo")
+def delete_instructor_photo(slug: str, _: dict = Depends(auth.require_admin)):
+    if slug not in INSTRUCTORS:
+        raise HTTPException(status_code=404, detail="not_found")
+    return _save_instructor_photo(slug, None, None)
 
 
 # ---------- Static site (form, course pages, panel) ----------

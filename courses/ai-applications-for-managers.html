@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../assets/css/variables.css?v=20261029">
 <link rel="stylesheet" href="../assets/css/base.css?v=20261029">
 <link rel="stylesheet" href="../assets/css/components.css?v=20261029">
-<link rel="stylesheet" href="../assets/css/course-editorial.css?v=20261205">
+<link rel="stylesheet" href="../assets/css/course-editorial.css?v=20261206">
 </head>
 <body class="page-course" data-motif="neural">
 <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -43,6 +43,9 @@
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
 </svg>
 
 <header class="site-header">
@@ -87,7 +90,7 @@
         </div>
         <div class="info-card info-card--glass">
           <ul class="info-list">
-            <li><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>مدرس</span><span><a href="../instructors/mohammadreza-ghoddousi.html" style="font-weight:600;">دکتر محمدرضا قدوسی</a></span></li>
+            <li><span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>مدرس</span><span><a href="../instructors/mohammadreza-ghoddousi.html" style="font-weight:600;" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></span></li>
           </ul>
           <a href="../course-request.html?course=ai-applications-for-managers" class="btn btn--primary btn--block">درخواست برگزاری</a>
         </div>
@@ -98,6 +101,12 @@
   <div class="section">
     <div class="container detail-grid">
       <div>
+
+        <!-- Unnumbered like the schedule: it stays hidden until the course has photos -->
+        <section class="course-gallery" data-course-gallery="ai-applications-for-managers" hidden>
+          <h2 class="course-h2">گالری تصاویر</h2>
+          <ul class="course-gallery__grid"></ul>
+        </section>
 
         <section style="margin-bottom:var(--space-12);">
           <h2 class="course-h2"><span class="course-h2__num">۰۱</span>درباره این دوره</h2>
@@ -137,9 +146,9 @@
       <aside class="detail-aside">
 
         <div class="card instructor-card">
-          <img loading="lazy" class="instructor-card__photo" src="../assets/img/optimized/instructor-ghoddousi.svg" alt="دکتر محمدرضا قدوسی">
-          <h3 class="instructor-card__name">دکتر محمدرضا قدوسی</h3>
-          <div class="instructor-card__role">مدرس هوش مصنوعی کاربردی</div>
+          <img loading="lazy" class="instructor-card__photo" src="../assets/img/optimized/instructor-ghoddousi.svg" alt="دکتر محمدرضا قدوسی" data-instructor-photo="mohammadreza-ghoddousi">
+          <h3 class="instructor-card__name" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</h3>
+          <div class="instructor-card__role" data-instructor-role="mohammadreza-ghoddousi">مدرس هوش مصنوعی کاربردی</div>
           <a href="../instructors/mohammadreza-ghoddousi.html" class="btn btn--ghost btn--sm btn--block" style="margin-top:var(--space-4);">مشاهده پروفایل</a>
         </div>
 
@@ -162,6 +171,18 @@
 
 </main>
 
+<dialog class="lightbox" aria-label="گالری تصاویر دوره">
+  <figure class="lightbox__figure">
+    <img class="lightbox__img" alt="" data-lb-img>
+    <figcaption class="lightbox__caption" data-lb-caption></figcaption>
+  </figure>
+  <button class="lightbox__btn lightbox__close" type="button" data-lb-close aria-label="بستن"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+  <!-- RTL: previous sits on the right, next on the left -->
+  <button class="lightbox__btn lightbox__nav lightbox__nav--prev" type="button" data-lb-prev aria-label="تصویر قبلی"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-right"/></svg></button>
+  <button class="lightbox__btn lightbox__nav lightbox__nav--next" type="button" data-lb-next aria-label="تصویر بعدی"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chev-left"/></svg></button>
+  <p class="lightbox__count" data-lb-count aria-live="polite"></p>
+</dialog>
+
 <footer class="site-footer">
   <div class="container">
     <div class="footer__grid">
@@ -178,7 +199,7 @@
       <div class="footer__col">
         <h4>مدرسان</h4>
         <ul>
-          <li><a href="../instructors/mohammadreza-ghoddousi.html">دکتر محمدرضا قدوسی</a></li>
+          <li><a href="../instructors/mohammadreza-ghoddousi.html" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></li>
         </ul>
       </div>
       <div class="footer__col">
@@ -205,5 +226,7 @@
 <script src="../assets/js/main.js?v=20261029"></script>
 <script src="../assets/js/course-bg.js?v=20261029"></script>
 <script src="../assets/js/course-schedule.js?v=20261029"></script>
+<script src="../assets/js/course-gallery.js?v=20261206"></script>
+<script src="../assets/js/instructor-profiles.js?v=20261206"></script>
 </body>
 </html>

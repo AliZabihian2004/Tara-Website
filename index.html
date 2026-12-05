@@ -107,9 +107,9 @@
         <div class="hero-slider__dotgrid" aria-hidden="true"></div>
         <div class="hero-float hero-float--team" aria-hidden="true">
           <span class="hero-float__avatars">
-            <img src="assets/img/optimized/instructor-ghoddousi.svg" alt="" width="32" height="32">
+            <img src="assets/img/optimized/instructor-ghoddousi.svg" alt="" width="32" height="32" data-instructor-photo="mohammadreza-ghoddousi">
           </span>
-          <span class="hero-float__text"><b>دکتر محمدرضا قدوسی</b><span>مدرس هوش مصنوعی کاربردی</span></span>
+          <span class="hero-float__text"><b data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</b><span data-instructor-role="mohammadreza-ghoddousi">مدرس هوش مصنوعی کاربردی</span></span>
         </div>
         <div class="hero-float hero-float--course" data-hero-float aria-hidden="true" hidden>
           <span class="hero-float__avatars" data-float-avatars></span>
@@ -211,7 +211,7 @@
         </div>
         <select class="form-control course-filters__instructor" id="course-instructor" aria-label="مدرس">
           <option value="">همه مدرسان</option>
-          <option value="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</option>
+          <option value="mohammadreza-ghoddousi" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</option>
         </select>
       </div>
       <p class="course-filters__status" id="course-filter-status" role="status" aria-live="polite"></p>
@@ -232,8 +232,8 @@
             <p class="course-card__desc">ابزارها، قابلیت‌ها و محدودیت‌های هوش مصنوعی و مهارت استفاده عملی از آن برای مدیران و کارشناسان.</p>
             <div class="course-card__meta">
               <div class="course-card__instructor">
-                <img loading="lazy" class="avatar" src="assets/img/optimized/instructor-ghoddousi.svg" alt="">
-                <span>دکتر محمدرضا قدوسی</span>
+                <img loading="lazy" class="avatar" src="assets/img/optimized/instructor-ghoddousi.svg" alt="" data-instructor-photo="mohammadreza-ghoddousi">
+                <span data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</span>
               </div>
             </div>
           </div>
@@ -316,11 +316,11 @@
       <div class="grid grid--4" data-reveal-stagger>
         <a href="instructors/mohammadreza-ghoddousi.html" class="card instructor-card" data-instructor="mohammadreza-ghoddousi">
           <span class="instructor-card__avatar">
-            <img loading="lazy" class="instructor-card__photo" src="assets/img/optimized/instructor-ghoddousi.svg" alt="دکتر محمدرضا قدوسی">
+            <img loading="lazy" class="instructor-card__photo" src="assets/img/optimized/instructor-ghoddousi.svg" alt="دکتر محمدرضا قدوسی" data-instructor-photo="mohammadreza-ghoddousi">
             <svg class="instructor-card__ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="48" pathLength="1"/></svg>
           </span>
-          <h3 class="instructor-card__name">دکتر محمدرضا قدوسی</h3>
-          <div class="instructor-card__role">مدرس هوش مصنوعی کاربردی</div>
+          <h3 class="instructor-card__name" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</h3>
+          <div class="instructor-card__role" data-instructor-role="mohammadreza-ghoddousi">مدرس هوش مصنوعی کاربردی</div>
           <span class="instructor-card__courses" data-instructor-courses hidden></span>
           <span class="btn btn--ghost btn--sm">مشاهده پروفایل <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
         </a>
@@ -581,7 +581,7 @@
       <div class="footer__col">
         <h4>مدرسان</h4>
         <ul>
-          <li><a href="instructors/mohammadreza-ghoddousi.html">دکتر محمدرضا قدوسی</a></li>
+          <li><a href="instructors/mohammadreza-ghoddousi.html" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></li>
         </ul>
       </div>
       <div class="footer__col">
@@ -607,8 +607,9 @@
 </footer>
 
 <script src="assets/js/main.js?v=20261029"></script>
-<script src="assets/js/home-motion.js?v=20261205"></script>
-<script src="assets/js/home-editorial.js?v=20261205"></script>
+<script src="assets/js/instructor-profiles.js?v=20261206"></script>
+<script src="assets/js/home-motion.js?v=20261206"></script>
+<script src="assets/js/home-editorial.js?v=20261206"></script>
 <script src="assets/js/hero-silk.js?v=20261029"></script>
 <script src="assets/js/form-utils.js?v=20261029"></script>
 <script src="assets/js/consultation.js?v=20261029"></script>

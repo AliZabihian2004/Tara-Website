@@ -219,3 +219,111 @@
 /* Syllabus rows with no sub-topics: not expandable */
 .curriculum-item__head--static { cursor: default; }
 .curriculum-item__head--static:hover { background: none; }
+
+/* ---------- Photo gallery ---------- */
+.course-gallery { margin-bottom: var(--space-12); }
+.course-gallery__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+.course-gallery__item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--surface-raised);
+  cursor: zoom-in;
+  transition: border-color var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
+}
+.course-gallery__item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 400ms var(--ease-out);
+}
+.course-gallery__item:hover,
+.course-gallery__item:focus-visible { border-color: var(--accent-2); box-shadow: 0 0 0 2px var(--accent-2); outline: none; }
+.course-gallery__item:hover img { transform: scale(1.04); }
+
+/* ---------- Lightbox ---------- */
+body.has-dialog { overflow: hidden; }
+.lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border: 0;
+  background: transparent;
+  color: #fff;
+  overflow: hidden;
+}
+.lightbox[open] { display: flex; align-items: center; justify-content: center; }
+.lightbox::backdrop {
+  background: color-mix(in oklch, var(--color-neutral-950) 88%, transparent);
+  backdrop-filter: blur(4px);
+}
+.lightbox__figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-3); max-width: 100%; max-height: 100%; }
+.lightbox__img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - var(--space-24) - 3.5rem);
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  user-select: none;
+  -webkit-user-drag: none;
+  touch-action: pan-y;
+}
+.lightbox__caption { margin: 0; max-width: 60ch; text-align: center; font-size: var(--text-sm); color: rgb(255 255 255 / 0.85); }
+.lightbox__btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  color: #fff;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease;
+}
+.lightbox__btn:hover { background: rgb(0 0 0 / 0.6); }
+.lightbox__btn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.lightbox__btn .icon { width: 22px; height: 22px; }
+.lightbox__close { top: var(--space-4); inset-inline-end: var(--space-4); }
+.lightbox__nav { top: 50%; transform: translateY(-50%); }
+.lightbox__nav--prev { inset-inline-start: var(--space-4); }
+.lightbox__nav--next { inset-inline-end: var(--space-4); }
+.lightbox__count {
+  position: absolute;
+  top: var(--space-4);
+  inset-inline-start: var(--space-4);
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.motion .lightbox[open] { animation: fade-in var(--duration-base) ease-out; }
+.motion .lightbox[open] .lightbox__img { animation: scale-in var(--duration-base) var(--ease-out); }
+@media (max-width: 640px) {
+  .lightbox { padding: var(--space-16) var(--space-3) var(--space-12); }
+  .lightbox__nav { top: auto; bottom: var(--space-3); transform: none; }
+  .course-gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-gallery__item img { transition: none; }
+  .course-gallery__item:hover img { transform: none; }
+}

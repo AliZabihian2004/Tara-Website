@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/components.css">
 </head>
-<body>
+<body data-instructor-page="mohammadreza-ghoddousi">
 
 <header class="site-header">
   <div class="container site-header__inner">
@@ -42,14 +42,14 @@
         <span class="breadcrumb__sep">/</span>
         <a href="../index.html#instructors">مدرسان</a>
         <span class="breadcrumb__sep">/</span>
-        <span>دکتر محمدرضا قدوسی</span>
+        <span data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</span>
       </nav>
       <div class="detail-grid" style="align-items:center;">
         <div>
           <span class="badge badge--gold">هوش مصنوعی</span>
-          <h1 style="margin-top:var(--space-4);">دکتر محمدرضا قدوسی</h1>
-          <div style="color:var(--accent); font-weight:600; margin-bottom:var(--space-4);">مدرس هوش مصنوعی کاربردی</div>
-          <p style="color:var(--text-muted); font-size:var(--text-lg); margin:0; line-height:var(--leading-loose); max-width:55ch;">
+          <h1 style="margin-top:var(--space-4);" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</h1>
+          <div style="color:var(--accent); font-weight:600; margin-bottom:var(--space-4);" data-instructor-role="mohammadreza-ghoddousi">مدرس هوش مصنوعی کاربردی</div>
+          <p style="color:var(--text-muted); font-size:var(--text-lg); margin:0; line-height:var(--leading-loose); max-width:55ch;" data-instructor-intro="mohammadreza-ghoddousi">
             مدرس دوره «کاربردهای هوش مصنوعی برای مدیران» در آکادمی تارا.
           </p>
           <div class="hero__actions" style="margin-top:var(--space-8);">
@@ -58,11 +58,13 @@
           </div>
         </div>
         <div class="card instructor-card" style="margin:0;">
-          <img loading="lazy" class="instructor-card__photo" style="width:120px;height:120px;" src="../assets/img/optimized/instructor-ghoddousi.svg" alt="دکتر محمدرضا قدوسی">
-          <h3 class="instructor-card__name">دکتر محمدرضا قدوسی</h3>
-          <div class="instructor-card__role">مدرس هوش مصنوعی کاربردی</div>
+          <img loading="lazy" class="instructor-card__photo" style="width:120px;height:120px;" src="../assets/img/optimized/instructor-ghoddousi.svg" alt="دکتر محمدرضا قدوسی" data-instructor-photo="mohammadreza-ghoddousi">
+          <h3 class="instructor-card__name" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</h3>
+          <div class="instructor-card__role" data-instructor-role="mohammadreza-ghoddousi">مدرس هوش مصنوعی کاربردی</div>
           <ul class="info-list" style="text-align:right; margin-top:var(--space-4);">
             <li><span>تعداد دوره</span><span>۱ دوره</span></li>
+            <li data-instructor-block hidden><span>سابقه فعالیت</span><span data-instructor-experience="mohammadreza-ghoddousi"></span></li>
+            <li data-instructor-block hidden><span>تحصیلات</span><span data-instructor-education="mohammadreza-ghoddousi"></span></li>
           </ul>
         </div>
       </div>
@@ -73,8 +75,18 @@
     <div class="container detail-grid">
       <div>
 
+        <section style="margin-bottom:var(--space-12);" data-instructor-block hidden>
+          <h2>درباره مدرس</h2>
+          <div data-instructor-about="mohammadreza-ghoddousi"></div>
+        </section>
+
+        <section style="margin-bottom:var(--space-12);" data-instructor-block hidden>
+          <h2>تخصص و سوابق</h2>
+          <ul class="credential-list" data-instructor-credentials="mohammadreza-ghoddousi"></ul>
+        </section>
+
         <section id="courses-by-instructor">
-          <h2>دوره‌های ارائه‌شده توسط دکتر قدوسی</h2>
+          <h2>دوره‌های این مدرس</h2>
           <div class="grid grid--2">
             <a href="../courses/ai-applications-for-managers.html" class="card course-card">
               <div class="course-card__media"><img loading="lazy" src="../assets/img/optimized/course-ai.webp" alt="دوره کاربردهای هوش مصنوعی برای مدیران"></div>
@@ -91,8 +103,8 @@
       <aside class="detail-aside">
 
         <div class="info-card" style="background:var(--accent-subtle); border-color:var(--accent);">
-          <h4 style="margin-bottom:var(--space-3); font-size:var(--text-base);">همکاری با دکتر قدوسی</h4>
-          <p style="font-size:var(--text-sm); color:var(--text-body); margin-bottom:var(--space-4);">می‌خواهید دکتر قدوسی این دوره را به‌صورت اختصاصی برای تیم شما برگزار کند؟</p>
+          <h4 style="margin-bottom:var(--space-3); font-size:var(--text-base);">همکاری با این مدرس</h4>
+          <p style="font-size:var(--text-sm); color:var(--text-body); margin-bottom:var(--space-4);">می‌خواهید این مدرس دوره را به‌صورت اختصاصی برای تیم شما برگزار کند؟</p>
           <a href="../index.html#contact" class="btn btn--primary btn--block">درخواست مشاوره</a>
         </div>
 
@@ -104,7 +116,7 @@
     <div class="container">
       <div class="cta-band">
         <div>
-          <h2>آماده همکاری با دکتر قدوسی هستید؟</h2>
+          <h2>آماده همکاری هستید؟</h2>
           <p>برای برگزاری دوره اختصاصی هوش مصنوعی در سازمان خود با ما در تماس باشید.</p>
         </div>
         <a href="mailto:info@tara-academy.ir" class="btn btn--primary">درخواست مشاوره رایگان</a>
@@ -130,7 +142,7 @@
       <div class="footer__col">
         <h4>مدرسان</h4>
         <ul>
-          <li><a href="mohammadreza-ghoddousi.html">دکتر محمدرضا قدوسی</a></li>
+          <li><a href="mohammadreza-ghoddousi.html" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></li>
         </ul>
       </div>
       <div class="footer__col">
@@ -155,6 +167,7 @@
 </footer>
 
 <script src="../assets/js/main.js"></script>
+<script src="../assets/js/instructor-profiles.js?v=20261206"></script>
 </body>
 </html>
 

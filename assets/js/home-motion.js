@@ -144,18 +144,27 @@
     return m ? m[1] : null;
   }
 
+  // The instructor as edited in the panel, falling back to the page's built-in data
+  function live(p) {
+    var edited = window.TaraInstructors && window.TaraInstructors.get(p.slug);
+    return {
+      name: edited ? edited.name : p.name,
+      photo: edited && edited.photo_url ? edited.photo_url : "assets/img/optimized/" + p.photo
+    };
+  }
+
   function show(slide) {
     var c = courses[slugFor(slide)];
     if (!c) { float.hidden = true; return; }
     avatars.textContent = "";
     c.instructors.forEach(function (p) {
       var img = document.createElement("img");
-      img.src = "assets/img/optimized/" + p.photo;
+      img.src = live(p).photo;
       img.alt = "";
       img.width = img.height = 32;
       avatars.appendChild(img);
     });
-    nameEl.textContent = c.instructors.map(function (p) { return p.name; }).join(" و ");
+    nameEl.textContent = c.instructors.map(function (p) { return live(p).name; }).join(" و ");
     metaEl.textContent = [c.hours, c.sessions].filter(Boolean).join(" · ");
     float.hidden = false;
     float.classList.remove("is-swapping");
@@ -165,4 +174,11 @@
 
   slider.addEventListener("slidechange", function (event) { show(event.detail.slide); });
   show(slider.querySelector(".hero-slider__slide.is-active"));
+  // Edited instructor details usually arrive after the first render
+  if (window.TaraInstructors) {
+    window.TaraInstructors.onReady(function () {
+      var active = slider.querySelector(".hero-slider__slide.is-active");
+      if (!float.hidden) { show(active); }
+    });
+  }
 })();

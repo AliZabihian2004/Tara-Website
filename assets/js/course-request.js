@@ -36,6 +36,17 @@
   var counter = document.getElementById("message-counter");
   var steps = form.querySelectorAll("[data-step]");
 
+  // Name and photo as edited in the panel, when the API has answered
+  function instructorName(slug) {
+    var edited = window.TaraInstructors && window.TaraInstructors.get(slug);
+    return edited ? edited.name : INSTRUCTORS[slug];
+  }
+
+  function instructorPhoto(slug) {
+    var edited = window.TaraInstructors && window.TaraInstructors.get(slug);
+    return edited && edited.photo_url ? edited.photo_url : IMG + INSTRUCTOR_PHOTOS[slug];
+  }
+
   function addOption(select, value, label) {
     var option = document.createElement("option");
     option.value = value;
@@ -67,7 +78,7 @@
       addOption(instructorSelect, "", "انتخاب مدرس");
     }
     course.instructors.forEach(function (slug) {
-      addOption(instructorSelect, slug, INSTRUCTORS[slug]);
+      addOption(instructorSelect, slug, instructorName(slug));
     });
     instructorSelect.disabled = false;
   }
@@ -96,8 +107,8 @@
 
     instructor.hidden = !(course && INSTRUCTORS[slug]);
     if (course && INSTRUCTORS[slug]) {
-      instructor.querySelector("[data-preview-photo]").src = IMG + INSTRUCTOR_PHOTOS[slug];
-      instructor.querySelector("[data-preview-name]").textContent = INSTRUCTORS[slug];
+      instructor.querySelector("[data-preview-photo]").src = instructorPhoto(slug);
+      instructor.querySelector("[data-preview-name]").textContent = instructorName(slug);
     }
     replay(preview, "is-entering");
   }
@@ -129,6 +140,16 @@
   renderInstructors();
   renderPreview();
   updateSteps();
+
+  // Edited instructor details usually arrive after the first render: relabel without losing the selection
+  if (window.TaraInstructors) {
+    window.TaraInstructors.onReady(function () {
+      Array.prototype.forEach.call(instructorSelect.options, function (option) {
+        if (INSTRUCTORS[option.value]) { option.textContent = instructorName(option.value); }
+      });
+      renderPreview();
+    });
+  }
 
   courseSelect.addEventListener("change", function () {
     F.setInvalid(courseSelect, false);
@@ -196,7 +217,7 @@
       onSuccess: function (data) {
         success.querySelector("[data-success-code]").textContent = data.tracking_code;
         success.querySelector("[data-success-course]").textContent = COURSES[request.course].title;
-        success.querySelector("[data-success-instructor]").textContent = INSTRUCTORS[request.instructor];
+        success.querySelector("[data-success-instructor]").textContent = instructorName(request.instructor);
         form.hidden = true;
         success.hidden = false;
         success.focus();

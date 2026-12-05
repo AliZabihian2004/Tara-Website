@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../assets/css/variables.css?v=20261029">
 <link rel="stylesheet" href="../assets/css/base.css?v=20261029">
 <link rel="stylesheet" href="../assets/css/components.css?v=20261029">
-<link rel="stylesheet" href="../assets/css/panel-app.css?v=20261029">
+<link rel="stylesheet" href="../assets/css/panel-app.css?v=20261206">
 <script>try{if(localStorage.getItem("tara-sidebar")==="collapsed"){document.documentElement.classList.add("sidebar-collapsed");}}catch(e){}</script>
 </head>
 <body data-page="dashboard" class="panel-app">
@@ -19,6 +19,7 @@
   <symbol id="p-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
   <symbol id="p-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></symbol>
   <symbol id="p-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="p-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9.5" r="1.8"/><path d="m21 16-5-5-9 9"/></symbol>
   <symbol id="p-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
   <symbol id="p-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17 5 12l5-5M5 12h11"/></symbol>
   <symbol id="p-collapse" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/><path d="m9 10 2 2-2 2"/></symbol>
@@ -60,6 +61,8 @@
       <ul class="app-nav__list" data-admin-only hidden>
           <li><a href="supervisors.html" class="app-nav__link" data-tip="سرپرستان"><svg class="icon" aria-hidden="true" focusable="false"><use href="#p-users"/></svg><span class="app-sidebar__label">سرپرستان</span></a></li>
           <li><a href="schedule.html" class="app-nav__link" data-tip="زمان‌بندی دوره‌ها"><svg class="icon" aria-hidden="true" focusable="false"><use href="#p-calendar"/></svg><span class="app-sidebar__label">زمان‌بندی دوره‌ها</span></a></li>
+          <li><a href="gallery.html" class="app-nav__link" data-tip="گالری دوره‌ها"><svg class="icon" aria-hidden="true" focusable="false"><use href="#p-image"/></svg><span class="app-sidebar__label">گالری دوره‌ها</span></a></li>
+          <li><a href="instructors.html" class="app-nav__link" data-tip="مدرسان"><svg class="icon" aria-hidden="true" focusable="false"><use href="#p-user"/></svg><span class="app-sidebar__label">مدرسان</span></a></li>
       </ul>
     </nav>
     <div class="app-sidebar__foot">
@@ -184,6 +187,6 @@
 <div class="chart-tooltip" id="chart-tooltip" role="status" hidden></div>
 
 <script src="../assets/js/main.js?v=20261029"></script>
-<script src="../assets/js/panel.js?v=20261029"></script>
+<script src="../assets/js/panel.js?v=20261206"></script>
 </body>
 </html>

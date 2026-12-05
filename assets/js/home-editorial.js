@@ -147,7 +147,9 @@
         if (i) { ins.appendChild(document.createTextNode("، ")); }
         var a = document.createElement("a");
         a.href = "instructors/" + p.slug + ".html";
-        a.textContent = p.name;
+        // The name as edited in the panel, when the API has answered
+        var live = window.TaraInstructors && window.TaraInstructors.get(p.slug);
+        a.textContent = live ? live.name : p.name;
         ins.appendChild(a);
       });
       var mods = field("modules");

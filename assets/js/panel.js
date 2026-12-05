@@ -45,7 +45,8 @@
   function api(path, options) {
     options = options || {};
     options.credentials = "same-origin";
-    if (options.body) { options.headers = { "Content-Type": "application/json" }; }
+    // JSON unless the caller set its own headers (raw image uploads send their own Content-Type)
+    if (options.body && !options.headers) { options.headers = { "Content-Type": "application/json" }; }
     return fetch(path, options).then(function (res) {
       if (res.status === 401 && page !== "login") {
         window.location.href = "login.html";
@@ -1868,6 +1869,493 @@
     load();
   }
 
+  // ---------- Course galleries ----------
+  var PHOTO_MAX_SIDE = 1600;
+  var PHOTO_QUALITY = 0.85;
+  var UPLOAD_ERRORS = {
+    too_large: "حجم فایل بیش از ۳ مگابایت است",
+    unsupported_type: "قالب فایل پشتیبانی نمی‌شود",
+    empty: "فایل خالی است",
+    too_many: "سقف ۳۰ تصویر برای این دوره پر شده است",
+    decode_failed: "فایل قابل خواندن نیست",
+    encode_failed: "تبدیل تصویر ناموفق بود"
+  };
+
+  function canvasBlob(canvas, type) {
+    return new Promise(function (resolve) { canvas.toBlob(resolve, type, PHOTO_QUALITY); });
+  }
+
+  // Shrink to maxSide on the longest side (default PHOTO_MAX_SIDE) and re-encode as WebP (JPEG where the
+  // browser can't write WebP). With square, the centre square is cropped first (portraits shown as circles).
+  // "from-image" applies the camera's EXIF rotation so portrait phone photos stay upright.
+  function resizeImage(file, options) {
+    var maxSide = (options && options.maxSide) || PHOTO_MAX_SIDE;
+    var square = !!(options && options.square);
+    return createImageBitmap(file, { imageOrientation: "from-image" })
+      .catch(function () { throw new Error("decode_failed"); })
+      .then(function (bitmap) {
+        var srcSide = Math.min(bitmap.width, bitmap.height);
+        var sx = square ? (bitmap.width - srcSide) / 2 : 0;
+        var sy = square ? (bitmap.height - srcSide) / 2 : 0;
+        var sw = square ? srcSide : bitmap.width;
+        var sh = square ? srcSide : bitmap.height;
+        var scale = Math.min(1, maxSide / Math.max(sw, sh));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(sw * scale));
+        canvas.height = Math.max(1, Math.round(sh * scale));
+        var ctx = canvas.getContext("2d");
+        // White behind transparent PNGs, which would otherwise turn black as JPEG
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        return canvasBlob(canvas, "image/webp").then(function (blob) {
+          return blob && blob.type === "image/webp" ? blob : canvasBlob(canvas, "image/jpeg");
+        });
+      })
+      .then(function (blob) {
+        if (!blob) { throw new Error("encode_failed"); }
+        return blob;
+      });
+  }
+
+  function uploadErrorText(err) {
+    var errors = err.errors || {};
+    return UPLOAD_ERRORS[errors.file] || UPLOAD_ERRORS[errors.photos] || UPLOAD_ERRORS[err.message] ||
+      (err.status ? "خطای سرور (" + err.status + ")" : "ارسال ناموفق بود");
+  }
+
+  function initGallery() {
+    if (me.role !== "admin") {
+      window.location.href = "dashboard.html";
+      return;
+    }
+
+    var body = document.getElementById("gallery-body");
+    var alertBox = document.getElementById("gallery-alert");
+    var formTitle = document.getElementById("gallery-form-title");
+    var emptyHint = document.getElementById("gallery-empty");
+    var editor = document.getElementById("gallery-editor");
+    var fileInput = document.getElementById("photo-input");
+    var formAlert = document.getElementById("gallery-form-alert");
+    var formStatus = document.getElementById("gallery-status");
+    var noPhotos = document.getElementById("photo-none");
+    var rows = document.getElementById("photo-rows");
+    var courses = [];
+    var editing = null;
+    var busy = false;
+
+    skeletonRows(body, 3, 3);
+
+    function load() {
+      alertBox.hidden = true;
+      return api("/api/admin/galleries").then(function (list) {
+        courses = list;
+        render();
+      }).catch(function () {
+        body.querySelectorAll(".skeleton-row").forEach(function (row) { row.remove(); });
+        showAlert(alertBox, "دریافت گالری دوره‌ها ناموفق بود.");
+      });
+    }
+
+    function render() {
+      body.textContent = "";
+      courses.forEach(function (c, index) {
+        var row = el("tr");
+        enter(row, index);
+        var title = el("td", null, c.title);
+        title.setAttribute("data-label", "دوره");
+        row.appendChild(title);
+
+        var count = el("td", "num", formatNumber(c.photos.length));
+        count.setAttribute("data-label", "تصاویر");
+        row.appendChild(count);
+
+        var actionsCell = el("td");
+        actionsCell.setAttribute("data-label", "عملیات");
+        var actions = el("div", "data-table__actions");
+        var edit = el("button", "btn btn--ghost btn--sm", "ویرایش");
+        edit.type = "button";
+        edit.addEventListener("click", function () { openEditor(c); });
+        actions.appendChild(edit);
+        actionsCell.appendChild(actions);
+        row.appendChild(actionsCell);
+        body.appendChild(row);
+      });
+    }
+
+    function setBusy(value) {
+      busy = value;
+      fileInput.disabled = value;
+      rows.querySelectorAll("button").forEach(function (button) { button.disabled = value || button.hasAttribute("data-edge"); });
+    }
+
+    function iconButton(label, text) {
+      var button = el("button", "btn btn--ghost btn--sm", text);
+      button.type = "button";
+      button.setAttribute("aria-label", label);
+      return button;
+    }
+
+    function renderPhotos() {
+      rows.textContent = "";
+      noPhotos.hidden = editing.photos.length > 0;
+      editing.photos.forEach(function (photo, i) {
+        var item = el("li", "photo-row");
+
+        var thumb = el("img", "photo-row__thumb");
+        thumb.src = photo.url;
+        thumb.alt = "";
+        thumb.loading = "lazy";
+        thumb.decoding = "async";
+        item.appendChild(thumb);
+
+        var number = el("span", "photo-row__number", "تصویر " + formatNumber(i + 1));
+        item.appendChild(number);
+
+        var caption = el("input", "form-control photo-row__caption");
+        caption.type = "text";
+        caption.maxLength = 150;
+        caption.placeholder = "توضیح تصویر (اختیاری)";
+        caption.value = photo.caption;
+        caption.setAttribute("aria-label", "توضیح تصویر " + formatNumber(i + 1));
+        caption.addEventListener("change", function () { saveCaption(photo, caption); });
+        item.appendChild(caption);
+
+        var actions = el("div", "photo-row__actions");
+        var up = iconButton("انتقال تصویر " + formatNumber(i + 1) + " به بالا", "↑");
+        var down = iconButton("انتقال تصویر " + formatNumber(i + 1) + " به پایین", "↓");
+        var remove = iconButton("حذف تصویر " + formatNumber(i + 1), "حذف");
+        // The first row can't move up and the last can't move down
+        if (i === 0) { up.setAttribute("data-edge", ""); up.disabled = true; }
+        if (i === editing.photos.length - 1) { down.setAttribute("data-edge", ""); down.disabled = true; }
+        up.addEventListener("click", function () { move(i, -1); });
+        down.addEventListener("click", function () { move(i, 1); });
+        remove.addEventListener("click", function () { removePhoto(photo); });
+        actions.appendChild(up);
+        actions.appendChild(down);
+        actions.appendChild(remove);
+        item.appendChild(actions);
+
+        rows.appendChild(item);
+      });
+    }
+
+    function openEditor(course) {
+      if (busy) { return; }
+      editing = course;
+      formTitle.textContent = "گالری «" + course.title + "»";
+      emptyHint.hidden = true;
+      editor.hidden = false;
+      formAlert.hidden = true;
+      formStatus.textContent = "";
+      renderPhotos();
+      document.getElementById("gallery-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function saveCaption(photo, input) {
+      formAlert.hidden = true;
+      api("/api/admin/gallery/" + photo.id, { method: "PATCH", body: JSON.stringify({ caption: input.value }) })
+        .then(function (saved) {
+          photo.caption = saved.caption;
+          input.value = saved.caption;
+          flash(formStatus, "توضیح ذخیره شد.");
+        })
+        .catch(function (err) {
+          showAlert(formAlert, err.errors && err.errors.caption ? "توضیح حداکثر ۱۵۰ کاراکتر است." : "ذخیره توضیح ناموفق بود؛ لطفاً دوباره تلاش کنید.");
+        });
+    }
+
+    function move(index, delta) {
+      var course = editing;
+      var ids = course.photos.map(function (p) { return p.id; });
+      var target = index + delta;
+      if (target < 0 || target >= ids.length) { return; }
+      ids.splice(target, 0, ids.splice(index, 1)[0]);
+      formAlert.hidden = true;
+      setBusy(true);
+      api("/api/admin/courses/" + course.slug + "/gallery/order", { method: "PUT", body: JSON.stringify({ ids: ids }) })
+        .then(function (photos) {
+          course.photos = photos;
+          flash(formStatus, "ترتیب ذخیره شد.");
+        })
+        .catch(function () { showAlert(formAlert, "تغییر ترتیب ناموفق بود؛ لطفاً دوباره تلاش کنید."); })
+        .then(function () {
+          setBusy(false);
+          if (editing === course) { renderPhotos(); }
+        });
+    }
+
+    function removePhoto(photo) {
+      if (!window.confirm("این تصویر از گالری حذف شود؟")) { return; }
+      var course = editing;
+      formAlert.hidden = true;
+      setBusy(true);
+      api("/api/admin/gallery/" + photo.id, { method: "DELETE" })
+        .then(function () {
+          course.photos = course.photos.filter(function (p) { return p.id !== photo.id; });
+          render();
+          flash(formStatus, "تصویر حذف شد.");
+        })
+        .catch(function () { showAlert(formAlert, "حذف تصویر ناموفق بود؛ لطفاً دوباره تلاش کنید."); })
+        .then(function () {
+          setBusy(false);
+          if (editing === course) { renderPhotos(); }
+        });
+    }
+
+    fileInput.addEventListener("change", function () {
+      var files = Array.prototype.slice.call(fileInput.files);
+      fileInput.value = "";
+      if (!files.length || !editing) { return; }
+      var course = editing;
+      var failures = [];
+      var added = 0;
+      formAlert.hidden = true;
+      setBusy(true);
+
+      // One at a time: keeps memory low on phones and the server's order matches the selection order
+      var chain = Promise.resolve();
+      files.forEach(function (file, i) {
+        chain = chain.then(function () {
+          formStatus.textContent = "در حال بارگذاری " + formatNumber(i + 1) + " از " + formatNumber(files.length) + "…";
+          return resizeImage(file)
+            .then(function (blob) {
+              return api("/api/admin/courses/" + course.slug + "/gallery", {
+                method: "POST",
+                body: blob,
+                headers: { "Content-Type": blob.type }
+              });
+            })
+            .then(function (photo) {
+              course.photos.push(photo);
+              added += 1;
+              if (editing === course) { renderPhotos(); setBusy(true); }
+            })
+            .catch(function (err) { failures.push("«" + file.name + "»: " + uploadErrorText(err)); });
+        });
+      });
+
+      chain.then(function () {
+        setBusy(false);
+        render();
+        if (editing === course) { renderPhotos(); }
+        if (failures.length) {
+          formStatus.textContent = added ? formatNumber(added) + " تصویر افزوده شد." : "";
+          showAlert(formAlert, "بارگذاری این فایل‌ها ناموفق بود — " + failures.join("؛ "));
+        } else {
+          flash(formStatus, formatNumber(added) + " تصویر افزوده شد.");
+        }
+      });
+    });
+
+    load();
+  }
+
+  // ---------- Instructor profiles ----------
+  var INSTRUCTOR_PHOTO_SIDE = 480;
+  var PROFILE_FIELDS = ["name", "role", "intro", "about", "experience", "education"];
+  var PROFILE_ERRORS = {
+    name: { invalid: "نام باید دست‌کم ۲ کاراکتر باشد.", too_long: "نام حداکثر ۸۰ کاراکتر است." },
+    role: { too_long: "عنوان حداکثر ۱۰۰ کاراکتر است." },
+    intro: { too_long: "معرفی کوتاه حداکثر ۳۰۰ کاراکتر است." },
+    about: { too_long: "متن «درباره مدرس» حداکثر ۳۰۰۰ کاراکتر است." },
+    credentials: { too_many: "حداکثر ۱۲ مورد برای تخصص و سوابق مجاز است.", too_long: "هر مورد تخصص و سوابق حداکثر ۲۰۰ کاراکتر است." },
+    experience: { too_long: "سابقه فعالیت حداکثر ۶۰ کاراکتر است." },
+    education: { too_long: "تحصیلات حداکثر ۱۲۰ کاراکتر است." }
+  };
+
+  function initInstructors() {
+    if (me.role !== "admin") {
+      window.location.href = "dashboard.html";
+      return;
+    }
+
+    var body = document.getElementById("instructors-body");
+    var alertBox = document.getElementById("instructors-alert");
+    var emptyHint = document.getElementById("profile-empty");
+    var form = document.getElementById("profile-form");
+    var formTitle = document.getElementById("profile-form-title");
+    var formAlert = document.getElementById("profile-alert");
+    var formStatus = document.getElementById("profile-status");
+    var photo = document.getElementById("profile-photo");
+    var photoInput = document.getElementById("profile-photo-input");
+    var photoRemove = document.getElementById("profile-photo-remove");
+    var viewLink = document.getElementById("profile-view");
+    var submitBtn = form.querySelector("[type=submit]");
+    var profiles = [];
+    var editing = null;
+
+    skeletonRows(body, 3, 2);
+
+    function load() {
+      alertBox.hidden = true;
+      return api("/api/admin/instructors").then(function (list) {
+        profiles = list;
+        render();
+      }).catch(function () {
+        body.querySelectorAll(".skeleton-row").forEach(function (row) { row.remove(); });
+        showAlert(alertBox, "دریافت مشخصات مدرسان ناموفق بود.");
+      });
+    }
+
+    function render() {
+      body.textContent = "";
+      profiles.forEach(function (p, index) {
+        var row = el("tr");
+        enter(row, index);
+
+        var who = el("td");
+        who.setAttribute("data-label", "مدرس");
+        var person = el("span", "profile-person");
+        var avatar = el("img", "profile-person__avatar");
+        avatar.src = p.photo_url || p.default_photo_url || "";
+        avatar.alt = "";
+        person.appendChild(avatar);
+        person.appendChild(el("b", null, p.name));
+        who.appendChild(person);
+        row.appendChild(who);
+
+        var role = el("td", null, p.role || "—");
+        role.setAttribute("data-label", "عنوان");
+        row.appendChild(role);
+
+        var actionsCell = el("td");
+        actionsCell.setAttribute("data-label", "عملیات");
+        var actions = el("div", "data-table__actions");
+        var edit = el("button", "btn btn--ghost btn--sm", "ویرایش");
+        edit.type = "button";
+        edit.addEventListener("click", function () { openEditor(p); });
+        actions.appendChild(edit);
+        actionsCell.appendChild(actions);
+        row.appendChild(actionsCell);
+        body.appendChild(row);
+      });
+    }
+
+    function showPhoto(p) {
+      // Without an uploaded photo the site shows its default (the initials monogram)
+      photo.src = p.photo_url || p.default_photo_url || "";
+      photoRemove.hidden = !p.photo_url;
+    }
+
+    function openEditor(p) {
+      editing = p;
+      formTitle.textContent = "ویرایش «" + p.name + "»";
+      PROFILE_FIELDS.forEach(function (name) {
+        form.elements[name].value = p[name];
+        setInvalid(form.elements[name], false);
+      });
+      form.elements.credentials.value = p.credentials.join("\n");
+      setInvalid(form.elements.credentials, false);
+      showPhoto(p);
+      viewLink.href = "../instructors/" + p.slug + ".html";
+      formAlert.hidden = true;
+      formStatus.textContent = "";
+      emptyHint.hidden = true;
+      form.hidden = false;
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // Replace the stored copy so the table and a reopened editor show what the server saved
+    function updated(saved) {
+      profiles = profiles.map(function (p) { return p.slug === saved.slug ? saved : p; });
+      if (editing && editing.slug === saved.slug) { editing = saved; }
+      render();
+    }
+
+    function setPhotoBusy(busy) {
+      photoInput.disabled = busy;
+      photoRemove.disabled = busy;
+    }
+
+    photoInput.addEventListener("change", function () {
+      var file = photoInput.files[0];
+      photoInput.value = "";
+      if (!file || !editing) { return; }
+      var slug = editing.slug;
+      formAlert.hidden = true;
+      formStatus.textContent = "در حال بارگذاری عکس…";
+      setPhotoBusy(true);
+      resizeImage(file, { maxSide: INSTRUCTOR_PHOTO_SIDE, square: true })
+        .then(function (blob) {
+          return api("/api/admin/instructors/" + slug + "/photo", { method: "PUT", body: blob, headers: { "Content-Type": blob.type } });
+        })
+        .then(function (saved) {
+          updated(saved);
+          if (editing.slug === saved.slug) { showPhoto(saved); }
+          flash(formStatus, "عکس ذخیره شد.");
+        })
+        .catch(function (err) {
+          formStatus.textContent = "";
+          showAlert(formAlert, "بارگذاری عکس ناموفق بود: " + uploadErrorText(err));
+        })
+        .then(function () { setPhotoBusy(false); });
+    });
+
+    photoRemove.addEventListener("click", function () {
+      if (!editing || !window.confirm("عکس این مدرس حذف شود؟ به‌جای آن نشان حروف اول نام نمایش داده می‌شود.")) { return; }
+      formAlert.hidden = true;
+      setPhotoBusy(true);
+      api("/api/admin/instructors/" + editing.slug + "/photo", { method: "DELETE" })
+        .then(function (saved) {
+          updated(saved);
+          showPhoto(saved);
+          flash(formStatus, "عکس حذف شد.");
+        })
+        .catch(function () { showAlert(formAlert, "حذف عکس ناموفق بود؛ لطفاً دوباره تلاش کنید."); })
+        .then(function () { setPhotoBusy(false); });
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (!editing) { return; }
+      formAlert.hidden = true;
+      formStatus.textContent = "";
+      var data = {};
+      PROFILE_FIELDS.forEach(function (name) {
+        data[name] = form.elements[name].value;
+        setInvalid(form.elements[name], false);
+      });
+      data.credentials = form.elements.credentials.value.split("\n");
+      setInvalid(form.elements.credentials, false);
+
+      if (data.name.trim().length < 2) {
+        setInvalid(form.elements.name, true);
+        showAlert(formAlert, PROFILE_ERRORS.name.invalid);
+        form.elements.name.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      api("/api/admin/instructors/" + editing.slug, { method: "PUT", body: JSON.stringify(data) })
+        .then(function (saved) {
+          updated(saved);
+          formTitle.textContent = "ویرایش «" + saved.name + "»";
+          // Show the cleaned-up values (trimmed text, blank credential lines dropped)
+          PROFILE_FIELDS.forEach(function (name) { form.elements[name].value = saved[name]; });
+          form.elements.credentials.value = saved.credentials.join("\n");
+          flash(formStatus, "مشخصات ذخیره شد.");
+        })
+        .catch(function (err) {
+          var messages = [];
+          var first = null;
+          Object.keys(err.errors || {}).forEach(function (name) {
+            var known = PROFILE_ERRORS[name] && PROFILE_ERRORS[name][err.errors[name]];
+            if (!known || !form.elements[name]) { return; }
+            messages.push(known);
+            setInvalid(form.elements[name], true);
+            if (!first) { first = form.elements[name]; }
+          });
+          showAlert(formAlert, messages.length ? messages.join(" ") : "ذخیره ناموفق بود؛ لطفاً دوباره تلاش کنید.");
+          if (first) { first.focus(); }
+        })
+        .then(function () { submitBtn.disabled = false; });
+    });
+
+    load();
+  }
+
   // ---------- Account ----------
   function initAccount() {
     document.querySelector('[data-account="display_name"]').textContent = me.display_name;
@@ -1925,6 +2413,8 @@
       if (page === "ticket") { initTicket(); }
       if (page === "supervisors") { initSupervisors(); }
       if (page === "schedule") { initSchedule(); }
+      if (page === "gallery") { initGallery(); }
+      if (page === "instructors") { initInstructors(); }
       if (page === "account") { initAccount(); }
     });
   }

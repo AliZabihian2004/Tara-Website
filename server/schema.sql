@@ -79,3 +79,32 @@ CREATE OR REPLACE FUNCTION tara_tracking_code() RETURNS text LANGUAGE sql VOLATI
 $$;
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS tracking_code text NOT NULL DEFAULT tara_tracking_code();
 CREATE UNIQUE INDEX IF NOT EXISTS tickets_tracking_code_idx ON tickets (tracking_code);
+
+-- Course gallery photos, uploaded from the panel; shown on course pages in position order
+CREATE TABLE IF NOT EXISTS course_photos (
+  id           bigserial PRIMARY KEY,
+  course_slug  text NOT NULL,
+  position     int  NOT NULL DEFAULT 0,
+  caption      text NOT NULL DEFAULT '',
+  content_type text NOT NULL CHECK (content_type IN ('image/webp', 'image/jpeg', 'image/png')),
+  data         bytea NOT NULL,
+  created_at   timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS course_photos_course_idx ON course_photos (course_slug, position, id);
+
+-- Instructor details edited in the panel; a missing row means the defaults in catalog.py apply.
+-- photo_version changes on every photo change so its URL can be cached forever.
+CREATE TABLE IF NOT EXISTS instructor_profiles (
+  slug          text PRIMARY KEY,
+  name          text NOT NULL,
+  role          text NOT NULL DEFAULT '',
+  intro         text NOT NULL DEFAULT '',
+  about         text NOT NULL DEFAULT '',
+  credentials   text[] NOT NULL DEFAULT '{}',
+  experience    text NOT NULL DEFAULT '',
+  education     text NOT NULL DEFAULT '',
+  photo         bytea,
+  photo_type    text CHECK (photo_type IN ('image/webp', 'image/jpeg', 'image/png')),
+  photo_version int NOT NULL DEFAULT 0,
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);

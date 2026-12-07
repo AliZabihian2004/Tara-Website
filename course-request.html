@@ -3,146 +3,187 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>درخواست دوره | آکادمی تارا</title>
-<meta name="description" content="دوره و مدرس مورد نظر خود را انتخاب کنید و درخواست برگزاری دوره را برای آکادمی تارا ثبت کنید.">
+<title>درخواست برگزاری دوره سازمانی | آکادمی تارا</title>
+<meta name="description" content="دوره و مدرس مورد نظر خود را انتخاب کنید و درخواست برگزاری دوره آموزشی سازمانی را برای آکادمی تارا ثبت کنید؛ کارشناسان ما به‌زودی با شما تماس می‌گیرند.">
+<link rel="canonical" href="https://tara-ndri.ir/course-request.html">
+<meta name="theme-color" content="#0f2341">
+<link rel="icon" type="image/webp" href="/assets/img/optimized/logo-mark.webp">
+<link rel="apple-touch-icon" href="/assets/img/logo-tara.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="آکادمی تارا">
+<meta property="og:locale" content="fa_IR">
+<meta property="og:url" content="https://tara-ndri.ir/course-request.html">
+<meta property="og:title" content="درخواست برگزاری دوره سازمانی | آکادمی تارا">
+<meta property="og:description" content="دوره و مدرس مورد نظر خود را انتخاب کنید و درخواست برگزاری دوره را ثبت کنید.">
+<meta property="og:image" content="https://tara-ndri.ir/assets/img/hero-meeting-session.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/variables.css?v=20261029">
-<link rel="stylesheet" href="assets/css/base.css?v=20261029">
-<link rel="stylesheet" href="assets/css/components.css?v=20261029">
+<link rel="stylesheet" href="assets/css/variables.css?v=20261207">
+<link rel="stylesheet" href="assets/css/base.css?v=20261207">
+<link rel="stylesheet" href="assets/css/components.css?v=20261207">
+<link rel="stylesheet" href="assets/css/tara-ui.css?v=20261207">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "خانه", "item": "https://tara-ndri.ir/" },
+    { "@type": "ListItem", "position": 2, "name": "درخواست دوره" }
+  ]
+}
+</script>
 </head>
-<body>
+<body class="t-page">
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
 
-<header class="site-header">
-  <div class="container site-header__inner">
-    <a href="index.html" class="brand">
-      <img loading="lazy" class="brand__logo" src="assets/img/optimized/logo-mark.webp" alt="" width="60" height="44">
-      آکادمی تارا
-    </a>
-    <nav class="nav">
-      <ul class="nav__links">
-        <li><a href="index.html">خانه</a></li>
-        <li><a href="index.html#courses">دوره‌ها</a></li>
-        <li><a href="index.html#instructors">مدرسان</a></li>
-        <li><a href="index.html#about">درباره ما</a></li>
-        <li><a href="index.html#contact">تماس با ما</a></li>
+<header class="t-header" data-header>
+  <div class="t-header__bar">
+    <a href="./" class="t-brand"><img src="assets/img/optimized/logo-mark.webp" alt="" width="60" height="44">آکادمی تارا</a>
+    <nav aria-label="منوی اصلی">
+      <ul class="t-nav">
+        <li><a href="./">خانه</a></li>
+        <li><a href="./#courses">دوره‌ها</a></li>
+        <li><a href="./#instructors">مدرسان</a></li>
+        <li><a href="./#about">درباره ما</a></li>
+        <li><a href="./#contact">تماس با ما</a></li>
       </ul>
-      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="تغییر پوسته"><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M18 2L18.6178 3.23558C18.8833 3.76656 19.016 4.03205 19.1934 4.26211C19.3507 4.46626 19.5337 4.64927 19.7379 4.80664C19.9679 4.98397 20.2334 5.11672 20.7644 5.38221L22 6L20.7644 6.61779C20.2334 6.88328 19.9679 7.01603 19.7379 7.19336C19.5337 7.35073 19.3507 7.53374 19.1934 7.73789C19.016 7.96795 18.8833 8.23344 18.6178 8.76442L18 10L17.3822 8.76442C17.1167 8.23344 16.984 7.96795 16.8066 7.73789C16.6493 7.53374 16.4663 7.35073 16.2621 7.19336C16.0321 7.01603 15.7666 6.88328 15.2356 6.61779L14 6L15.2356 5.38221C15.7666 5.11672 16.0321 4.98397 16.2621 4.80664C16.4663 4.64927 16.6493 4.46626 16.8066 4.26211C16.984 4.03205 17.1167 3.76656 17.3822 3.23558L18 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 13.3893C19.689 15.689 17.2145 17.2395 14.3779 17.2395C10.1711 17.2395 6.76075 13.8292 6.76075 9.62233C6.76075 6.78554 8.31149 4.31094 10.6115 3C5.77979 3.45812 2 7.52692 2 12.4785C2 17.7371 6.26292 22 11.5215 22C16.4729 22 20.5415 18.2206 21 13.3893Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="باز کردن منو">☰</button>
-      <a href="course-request.html" class="btn btn--primary nav__cta" aria-current="page">درخواست دوره</a>
     </nav>
+    <div class="t-header__actions">
+      <button class="t-roundbtn theme-toggle" type="button" aria-pressed="false" aria-label="تغییر پوسته"></button>
+      <a href="course-request.html" class="t-cta" aria-current="page">درخواست دوره<svg class="t-icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      <button class="t-roundbtn t-menu-btn" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="باز کردن منو" data-menu-toggle><svg class="t-icon" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></button>
+    </div>
   </div>
+  <nav class="t-mobile-menu" id="site-menu" aria-label="منوی موبایل" data-menu>
+    <a href="./">خانه</a>
+    <a href="./#courses">دوره‌ها</a>
+    <a href="./#instructors">مدرسان</a>
+    <a href="./#about">درباره ما</a>
+    <a href="./#contact">تماس با ما</a>
+    <a href="course-request.html" class="t-btn" aria-current="page">درخواست دوره</a>
+  </nav>
 </header>
 
-<main>
-  <div class="page-hero page-hero--request">
-    <div class="container">
-      <nav class="breadcrumb" aria-label="مسیر">
-        <a href="index.html">خانه</a>
-        <span class="breadcrumb__sep">/</span>
-        <span>درخواست دوره</span>
+<main class="t-request">
+  <div class="t-lhero t-underlap" style="padding-bottom:72px;">
+    <div class="t-glow" aria-hidden="true"></div>
+    <div class="t-wrap t-lhero__copy" style="gap:18px;">
+      <nav aria-label="مسیر" data-reveal style="margin-bottom:24px;">
+        <ol class="t-crumbs" style="margin:0;">
+          <li><a href="./">خانه</a></li>
+          <li><span aria-current="page">درخواست دوره</span></li>
+        </ol>
       </nav>
-      <h1>درخواست دوره</h1>
-      <p class="page-hero__lead">
-        دوره و مدرس مورد نظر خود را انتخاب کنید و نیاز تیم‌تان را برای ما بنویسید. کارشناسان تارا به‌زودی با شما تماس می‌گیرند.
-      </p>
+      <h1 data-reveal style="--reveal-delay:60ms">درخواست دوره</h1>
+      <span class="t-request-hero__rule" aria-hidden="true" data-reveal style="--reveal-delay:100ms"></span>
+      <p class="t-lhero__lead" data-reveal style="--reveal-delay:140ms">دوره و مدرس مورد نظر خود را انتخاب کنید و نیاز تیم‌تان را برای ما بنویسید. کارشناسان تارا به‌زودی با شما تماس می‌گیرند.</p>
     </div>
   </div>
 
-  <section class="section">
-    <div class="container detail-grid request-grid">
-      <div class="info-card request-card">
-        <form class="form" id="course-request-form" novalidate>
-          <fieldset class="request-step" data-step>
-            <legend class="request-step__title"><span class="request-step__num" aria-hidden="true">۱</span>اطلاعات شما</legend>
-            <div class="form-row">
-              <div class="form-field">
-                <label class="form-label" for="first_name">نام</label>
-                <input class="form-control" id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="50" required aria-describedby="first_name-error">
-                <p class="form-error" id="first_name-error">لطفاً نام خود را وارد کنید.</p>
+  <section style="padding:80px 0 120px;" aria-label="فرم درخواست دوره">
+    <div class="t-wrap t-request__grid">
+      <div class="t-request__card t-form" data-reveal>
+        <div class="t-progress" aria-hidden="true" data-request-progress><span></span></div>
+        <div class="t-request__inner">
+          <form class="form" id="course-request-form" novalidate>
+            <fieldset class="request-step" data-step>
+              <legend class="request-step__title"><span class="request-step__num" aria-hidden="true">۱</span>اطلاعات شما</legend>
+              <div class="form-row">
+                <div class="form-field">
+                  <label class="form-label" for="first_name">نام</label>
+                  <input class="form-control" id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="50" required aria-describedby="first_name-error">
+                  <p class="form-error" id="first_name-error">لطفاً نام خود را وارد کنید.</p>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="last_name">نام خانوادگی</label>
+                  <input class="form-control" id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="50" required aria-describedby="last_name-error">
+                  <p class="form-error" id="last_name-error">لطفاً نام خانوادگی خود را وارد کنید.</p>
+                </div>
               </div>
-              <div class="form-field">
-                <label class="form-label" for="last_name">نام خانوادگی</label>
-                <input class="form-control" id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="50" required aria-describedby="last_name-error">
-                <p class="form-error" id="last_name-error">لطفاً نام خانوادگی خود را وارد کنید.</p>
+
+              <div class="form-row">
+                <div class="form-field">
+                  <label class="form-label" for="national_id">کد ملی</label>
+                  <input class="form-control" id="national_id" name="national_id" type="text" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="10" placeholder="0012345678" required aria-describedby="national_id-hint national_id-error">
+                  <p class="form-hint" id="national_id-hint">کد ملی ۱۰ رقمی، بدون خط تیره.</p>
+                  <p class="form-error" id="national_id-error">کد ملی وارد‌شده معتبر نیست.</p>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="phone">شماره تماس</label>
+                  <input class="form-control" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09123456789" required aria-describedby="phone-hint phone-error">
+                  <p class="form-hint" id="phone-hint">شماره موبایل با ۰۹ یا <bdi dir="ltr">+98</bdi> شروع شود.</p>
+                  <p class="form-error" id="phone-error">لطفاً یک شماره موبایل معتبر وارد کنید.</p>
+                </div>
               </div>
+
+              <div class="form-field">
+                <label class="form-label" for="company">نام سازمان <span class="text-muted" style="font-weight:400;">(اختیاری)</span></label>
+                <input class="form-control" id="company" name="company" type="text" autocomplete="organization" maxlength="100" aria-describedby="company-error">
+                <p class="form-error" id="company-error">نام سازمان حداکثر ۱۰۰ کاراکتر است.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="request-step" data-step>
+              <legend class="request-step__title"><span class="request-step__num" aria-hidden="true">۲</span>دوره و مدرس</legend>
+              <div class="form-row">
+                <div class="form-field">
+                  <label class="form-label" for="course">دوره</label>
+                  <select class="form-control" id="course" name="course" required aria-describedby="course-error">
+                    <option value="">انتخاب دوره</option>
+                  </select>
+                  <p class="form-error" id="course-error">لطفاً یک دوره انتخاب کنید.</p>
+                </div>
+                <div class="form-field" id="instructor-field">
+                  <label class="form-label" for="instructor">مدرس</label>
+                  <select class="form-control" id="instructor" name="instructor" required disabled aria-describedby="instructor-error">
+                    <option value="">ابتدا دوره را انتخاب کنید</option>
+                  </select>
+                  <p class="form-error" id="instructor-error">لطفاً مدرس دوره را انتخاب کنید.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="request-step" data-step>
+              <legend class="request-step__title"><span class="request-step__num" aria-hidden="true">۳</span>نیاز شما</legend>
+              <div class="form-field">
+                <label class="form-label" for="message">توضیحات</label>
+                <textarea class="form-control" id="message" name="message" rows="5" required placeholder="توضیح دهید چه نیازی دارید؛ مثلاً تعداد شرکت‌کنندگان، زمان مورد نظر یا موضوعات خاص…" aria-describedby="message-counter message-error"></textarea>
+                <p class="form-hint request-counter" id="message-counter"><span data-counter>۰</span> کاراکتر · حداقل ۱۰</p>
+                <p class="form-error" id="message-error">لطفاً دست‌کم ۱۰ کاراکتر درباره نیاز خود بنویسید.</p>
+              </div>
+            </fieldset>
+
+            <div class="form-honeypot" aria-hidden="true">
+              <label for="website">وب‌سایت</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
             </div>
 
-            <div class="form-row">
-              <div class="form-field">
-                <label class="form-label" for="national_id">کد ملی</label>
-                <input class="form-control" id="national_id" name="national_id" type="text" inputmode="numeric" autocomplete="off" dir="ltr" maxlength="10" placeholder="0012345678" required aria-describedby="national_id-hint national_id-error">
-                <p class="form-hint" id="national_id-hint">کد ملی ۱۰ رقمی، بدون خط تیره.</p>
-                <p class="form-error" id="national_id-error">کد ملی وارد‌شده معتبر نیست.</p>
-              </div>
-              <div class="form-field">
-                <label class="form-label" for="phone">شماره تماس</label>
-                <input class="form-control" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="09123456789" required aria-describedby="phone-hint phone-error">
-                <p class="form-hint" id="phone-hint">شماره موبایل با ۰۹ یا <bdi dir="ltr">+98</bdi> شروع شود.</p>
-                <p class="form-error" id="phone-error">لطفاً یک شماره موبایل معتبر وارد کنید.</p>
-              </div>
-            </div>
+            <p class="form-alert" id="course-request-alert" role="alert" hidden>ارسال درخواست ناموفق بود؛ لطفاً دوباره تلاش کنید.</p>
 
-            <div class="form-field">
-              <label class="form-label" for="company">نام سازمان <span class="text-muted" style="font-weight:400;">(اختیاری)</span></label>
-              <input class="form-control" id="company" name="company" type="text" autocomplete="organization" maxlength="100" aria-describedby="company-error">
-              <p class="form-error" id="company-error">نام سازمان حداکثر ۱۰۰ کاراکتر است.</p>
-            </div>
-          </fieldset>
+            <button type="submit" class="btn btn--primary btn--block">ثبت درخواست</button>
+          </form>
 
-          <fieldset class="request-step" data-step>
-            <legend class="request-step__title"><span class="request-step__num" aria-hidden="true">۲</span>دوره و مدرس</legend>
-            <div class="form-row">
-              <div class="form-field">
-                <label class="form-label" for="course">دوره</label>
-                <select class="form-control" id="course" name="course" required aria-describedby="course-error">
-                  <option value="">انتخاب دوره</option>
-                </select>
-                <p class="form-error" id="course-error">لطفاً یک دوره انتخاب کنید.</p>
-              </div>
-              <div class="form-field" id="instructor-field">
-                <label class="form-label" for="instructor">مدرس</label>
-                <select class="form-control" id="instructor" name="instructor" required disabled aria-describedby="instructor-error">
-                  <option value="">ابتدا دوره را انتخاب کنید</option>
-                </select>
-                <p class="form-error" id="instructor-error">لطفاً مدرس دوره را انتخاب کنید.</p>
-              </div>
+          <div class="form-success" id="course-request-success" role="status" tabindex="-1" hidden>
+            <div class="form-success__icon">
+              <svg class="form-success__check" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
-          </fieldset>
-
-          <fieldset class="request-step" data-step>
-            <legend class="request-step__title"><span class="request-step__num" aria-hidden="true">۳</span>نیاز شما</legend>
-            <div class="form-field">
-              <label class="form-label" for="message">توضیحات</label>
-              <textarea class="form-control" id="message" name="message" rows="5" required placeholder="توضیح دهید چه نیازی دارید؛ مثلاً تعداد شرکت‌کنندگان، زمان مورد نظر یا موضوعات خاص…" aria-describedby="message-counter message-error"></textarea>
-              <p class="form-hint request-counter" id="message-counter"><span data-counter>۰</span> کاراکتر · حداقل ۱۰</p>
-              <p class="form-error" id="message-error">لطفاً دست‌کم ۱۰ کاراکتر درباره نیاز خود بنویسید.</p>
-            </div>
-          </fieldset>
-
-          <div class="form-honeypot" aria-hidden="true">
-            <label for="website">وب‌سایت</label>
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            <h2 class="form-success__title">درخواست شما ثبت شد</h2>
+            <p>درخواست شما برای دوره «<strong data-success-course></strong>» با تدریس <strong data-success-instructor></strong> ثبت شد. به‌زودی با شما تماس می‌گیریم.</p>
+            <p style="margin-top:8px;">کد پیگیری شما: <strong dir="ltr" data-success-code></strong></p>
+            <a href="./" class="t-btn t-btn--ghost form-success__action">بازگشت به خانه</a>
           </div>
-
-          <p class="form-alert" id="course-request-alert" role="alert" hidden>ارسال درخواست ناموفق بود؛ لطفاً دوباره تلاش کنید.</p>
-
-          <button type="submit" class="btn btn--primary btn--block">ثبت درخواست</button>
-        </form>
-
-        <div class="form-success" id="course-request-success" role="status" tabindex="-1" hidden>
-          <div class="form-success__icon">
-            <svg class="form-success__check" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <h2 class="form-success__title">درخواست شما ثبت شد</h2>
-          <p>درخواست شما برای دوره «<strong data-success-course></strong>» با تدریس <strong data-success-instructor></strong> ثبت شد. به‌زودی با شما تماس می‌گیریم.</p>
-          <p style="margin-top:var(--space-2);">کد پیگیری شما: <strong dir="ltr" data-success-code></strong></p>
-          <a href="index.html" class="btn btn--secondary form-success__action">بازگشت به خانه</a>
         </div>
       </div>
 
-      <aside class="detail-aside request-aside">
-        <div class="info-card request-preview" id="request-preview" aria-live="polite">
+      <aside class="t-request__aside" aria-label="خلاصه درخواست">
+        <div class="request-preview" id="request-preview" aria-live="polite" data-reveal style="--reveal-delay:100ms">
           <div class="request-preview__media">
             <img data-preview-image alt="" hidden>
             <span class="request-preview__placeholder" data-preview-placeholder aria-hidden="true">
@@ -153,7 +194,7 @@
             <span class="request-preview__eyebrow">دوره انتخابی</span>
             <h2 class="request-preview__title" data-preview-title>هنوز دوره‌ای انتخاب نشده</h2>
             <div class="request-preview__instructor" data-preview-instructor hidden>
-              <img data-preview-photo alt="" width="40" height="40">
+              <img data-preview-photo alt="" width="42" height="42">
               <div>
                 <span class="request-preview__eyebrow">مدرس</span>
                 <strong data-preview-name></strong>
@@ -162,63 +203,60 @@
           </div>
         </div>
 
-        <div class="info-card request-next">
-          <h2 class="request-next__title">بعد از ثبت درخواست</h2>
-          <ol class="request-next__list" data-reveal-stagger>
-            <li><strong>بررسی درخواست</strong><span>کارشناسان تارا نیاز تیم شما را بررسی می‌کنند.</span></li>
-            <li><strong>تماس کارشناس</strong><span>به‌زودی برای هماهنگی با شما تماس می‌گیریم.</span></li>
-            <li><strong>طراحی دوره اختصاصی</strong><span>سرفصل‌ها و زمان‌بندی متناسب با سازمان شما تنظیم می‌شود.</span></li>
+        <div class="t-darkcard t-next" data-reveal style="--reveal-delay:180ms">
+          <h2 style="margin-bottom:10px;">بعد از ثبت درخواست</h2>
+          <ol>
+            <li><div><strong>بررسی درخواست</strong><span>کارشناسان تارا نیاز تیم شما را بررسی می‌کنند.</span></div></li>
+            <li><div><strong>تماس کارشناس</strong><span>به‌زودی برای هماهنگی با شما تماس می‌گیریم.</span></div></li>
+            <li><div><strong>طراحی دوره اختصاصی</strong><span>سرفصل‌ها و زمان‌بندی متناسب با سازمان شما تنظیم می‌شود.</span></div></li>
           </ol>
         </div>
       </aside>
     </div>
   </section>
-
 </main>
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer__grid">
-      <div class="footer__brand">
-        <a href="index.html" class="brand"><img loading="lazy" class="brand__logo" src="assets/img/optimized/logo-mark.webp" alt="" width="60" height="44">آکادمی تارا</a>
+<footer class="t-footer">
+  <div class="t-wrap">
+    <div class="t-footer__grid">
+      <div class="t-footer__brand">
+        <a href="./" class="t-footer__logo"><span><img loading="lazy" src="assets/img/optimized/logo-mark.webp" alt="" width="60" height="44"></span>آکادمی تارا</a>
         <p>ارائه‌دهنده دوره‌های آموزش سازمانی تخصصی در حوزه حسابداری، هوش مصنوعی و توسعه مهارت‌های مدیریتی.</p>
       </div>
-      <div class="footer__col">
-        <h4>دوره‌ها</h4>
+      <nav class="t-footer__col" aria-labelledby="f-courses">
+        <h2 id="f-courses">دوره‌ها</h2>
+        <ul><li><a href="courses/ai-applications-for-managers.html">کاربردهای هوش مصنوعی برای مدیران</a></li></ul>
+      </nav>
+      <nav class="t-footer__col" aria-labelledby="f-instructors">
+        <h2 id="f-instructors">مدرسان</h2>
+        <ul><li><a href="instructors/mohammadreza-ghoddousi.html" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></li></ul>
+      </nav>
+      <div class="t-footer__col">
+        <h2>سازمان</h2>
         <ul>
-          <li><a href="courses/ai-applications-for-managers.html">کاربردهای هوش مصنوعی برای مدیران</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>مدرسان</h4>
-        <ul>
-          <li><a href="instructors/mohammadreza-ghoddousi.html" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <h4>سازمان</h4>
-        <ul>
-          <li><a href="index.html#about">درباره ما</a></li>
-          <li><a href="index.html#contact">تماس با ما</a></li>
+          <li><a href="./#about">درباره ما</a></li>
+          <li><a href="./#contact">تماس با ما</a></li>
+          <li><a href="./#faq">پرسش‌های متداول</a></li>
           <li><a href="mailto:info@tara-academy.ir">info@tara-academy.ir</a></li>
           <li><a href="tel:+982100000000">۰۲۱-۰۰۰۰۰۰۰۰</a></li>
         </ul>
       </div>
     </div>
-    <div class="footer__bottom">
+    <div class="t-footer__bottom">
       <span>© <span data-year></span> آکادمی تارا. تمامی حقوق محفوظ است.</span>
-      <div class="social-links">
-        <a href="#" aria-label="اینستاگرام">📷</a>
+      <div class="t-social">
+        <a href="#" aria-label="اینستاگرام"><svg class="t-icon" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></a>
         <a href="#" aria-label="لینکدین">in</a>
-        <a href="#" aria-label="تلگرام">✈</a>
+        <a href="#" aria-label="تلگرام"><svg class="t-icon" aria-hidden="true" focusable="false"><use href="#i-send"/></svg></a>
       </div>
     </div>
   </div>
 </footer>
 
-<script src="assets/js/main.js?v=20261029"></script>
+<script src="assets/js/main.js?v=20261207"></script>
 <script src="assets/js/instructor-profiles.js?v=20261206"></script>
 <script src="assets/js/form-utils.js?v=20261029"></script>
 <script src="assets/js/course-request.js?v=20261206"></script>
+<script src="assets/js/tara-ui.js?v=20261207"></script>
 </body>
 </html>

@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /panel/
+Disallow: /api/
+
+Sitemap: https://tara-ndri.ir/sitemap.xml

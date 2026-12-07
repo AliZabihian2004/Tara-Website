@@ -195,7 +195,7 @@
     var cards = courseGrid.querySelectorAll(".course-card");
     var searchInput = document.getElementById("course-search");
     var instructorSelect = document.getElementById("course-instructor");
-    var categoryTabs = document.querySelectorAll(".course-filters [data-category]");
+    var categoryTabs = document.querySelectorAll(".course-filters [data-category], [data-course-tabs] [data-category]");
     var emptyState = document.getElementById("course-empty");
     var filterStatus = document.getElementById("course-filter-status");
     var category = "";

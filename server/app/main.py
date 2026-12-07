@@ -1030,7 +1030,7 @@ def delete_instructor_photo(slug: str, _: dict = Depends(auth.require_admin)):
 # Only these paths are public; anything else in the project (.env, server/) is never served.
 
 SITE_DIR = Path(os.environ.get("SITE_DIR", "/site"))
-PUBLIC_PAGES = ("index.html", "course-request.html")
+PUBLIC_PAGES = ("index.html", "course-request.html", "robots.txt", "sitemap.xml")
 PUBLIC_DIRS = ("assets", "courses", "instructors", "panel")
 
 

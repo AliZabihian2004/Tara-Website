@@ -50,7 +50,10 @@ flock -n 9 || die "another deploy is already running"
 for cmd in git docker curl flock gzip; do
     command -v "$cmd" >/dev/null || die "'$cmd' is not installed"
 done
-docker compose version >/dev/null 2>&1 || die "the Docker Compose plugin is not installed"
+if ! compose_check="$(docker compose version 2>&1)"; then
+    printf '%s\n' "$compose_check" >&2
+    die "'docker compose version' failed (output above); install the Docker Compose v2 plugin"
+fi
 [[ -f .env ]] || die ".env is missing in $REPO_DIR (see the deployment guide, step 5)"
 
 # Tracked files edited on the server would be overwritten or block the pull.

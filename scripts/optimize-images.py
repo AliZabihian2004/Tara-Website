@@ -14,6 +14,9 @@ TARGET = SOURCE / "optimized"
 # (source file, output name, max width)
 IMAGES = [
     ("StockSnap_IHBPBLYUFE.jpg", "hero-workshop", 1600),
+    ("hero-group-lobby.jpg", "hero-group-lobby", 1600),
+    ("hero-meeting-session.jpg", "hero-meeting-session", 1600),
+    ("hero-meeting-group.jpg", "hero-meeting-group", 1600),
     ("course-ai.jpg", "course-ai", 1600),
     ("course-accouting.jpg", "course-accounting", 1600),
     ("course-finance.jpg", "course-finance", 1600),

@@ -28,8 +28,9 @@ services:
       DATABASE_URL: postgresql://tara:${POSTGRES_PASSWORD}@db:5432/tara
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       SITE_DIR: /site
+      FORWARDED_ALLOW_IPS: "*"
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     # The whole project is mounted (single-file mounts go stale when an editor replaces the file);
     # main.py only serves the public folders and pages, never .env or server/
     volumes:

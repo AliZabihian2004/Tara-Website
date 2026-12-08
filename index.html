@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="assets/css/variables.css?v=20261207">
 <link rel="stylesheet" href="assets/css/base.css?v=20261207">
 <link rel="stylesheet" href="assets/css/components.css?v=20261207">
-<link rel="stylesheet" href="assets/css/tara-ui.css?v=20261207">
+<link rel="stylesheet" href="assets/css/tara-ui.css?v=20261208">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -229,10 +229,12 @@
         <div class="t-segment" role="group" aria-label="دسته‌بندی" data-course-tabs>
           <button type="button" data-category="" aria-pressed="true">همه</button>
           <button type="button" data-category="ai" aria-pressed="false">هوش مصنوعی</button>
+          <button type="button" data-category="management" aria-pressed="false">توسعه مدیران</button>
         </div>
         <select id="course-instructor" aria-label="مدرس">
           <option value="">همه مدرسان</option>
           <option value="mohammadreza-ghoddousi" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</option>
+          <option value="mehdi-raftari" data-instructor-name="mehdi-raftari">دکتر مهدی رفتاری</option>
         </select>
       </div>
       <p class="t-filter-status" id="course-filter-status" role="status" aria-live="polite"></p>
@@ -270,6 +272,41 @@
                 <span data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</span>
               </a>
               <a class="t-btn t-btn--primary t-btn--sm" href="course-request.html?course=ai-applications-for-managers">درخواست برگزاری</a>
+            </div>
+          </div>
+        </article>
+        <article class="t-course course-card" data-category="management" data-instructors="mehdi-raftari" data-course="soft-skills-for-managers" data-spot data-reveal style="--reveal-delay:180ms">
+          <a class="t-course__media" href="courses/soft-skills-for-managers.html" data-cursor tabindex="-1" aria-hidden="true">
+            <img loading="lazy" src="assets/img/optimized/course-leadership.webp" width="1600" height="1067" alt="">
+            <span class="t-course__shade"></span>
+            <span class="t-course__preview">
+              <span class="t-course__preview-title">سرفصل‌ها</span>
+              <ol>
+                <li><span>۰۱</span>شناسایی و غلبه بر سوگیری‌های شناختی در تصمیمات کلان</li>
+                <li><span>۰۲</span>نکاتی که مدیران باید بدانند</li>
+                <li><span>۰۳</span>مدیریت زمان</li>
+                <li><span>۰۴</span>تصمیم‌گیری درست و عوامل مؤثر بر آن</li>
+                <li><span>۰۵</span>مدیریت هوش هیجانی در محیط کار</li>
+                <li><span>۰۶</span>مدیریت تغییر</li>
+              </ol>
+            </span>
+            <span class="t-course__hint"><svg class="t-icon t-icon--sm" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>برای پیش‌نمایش، نشانگر را نگه دارید</span>
+          </a>
+          <div class="t-course__body">
+            <span class="t-chip">توسعه مدیران</span>
+            <h3 class="t-course__title course-card__title"><a href="courses/soft-skills-for-managers.html">مهارت‌های نرم برای مدیران</a></h3>
+            <p class="t-course__desc course-card__desc">مهارت‌های فردی و مدیریتی که اثربخشی مدیران را می‌سازد؛ از تصمیم‌گیری و هوش هیجانی تا تیم‌سازی، مدیریت تعارض و مدیریت جلسات.</p>
+            <div class="t-tags">
+              <span class="t-tag">مدیران ارشد و میانی</span>
+              <span class="t-tag">سرپرستان و رهبران تیم</span>
+              <span class="t-tag">۱۱ سرفصل</span>
+            </div>
+            <div class="t-course__foot">
+              <a class="t-person" href="instructors/mehdi-raftari.html">
+                <img loading="lazy" class="t-avatar-ring" src="assets/img/optimized/instructor-raftari.svg" alt="" width="40" height="40" data-instructor-photo="mehdi-raftari">
+                <span data-instructor-name="mehdi-raftari">دکتر مهدی رفتاری</span>
+              </a>
+              <a class="t-btn t-btn--primary t-btn--sm" href="course-request.html?course=soft-skills-for-managers">درخواست برگزاری</a>
             </div>
           </div>
         </article>
@@ -342,6 +379,7 @@
         <h2 class="t-h2" id="instructors-title">یادگیری از متخصصان صنعت</h2>
         <p class="t-lead" style="max-width:44ch;">مدرسان تارا ترکیبی از تجربه اجرایی در سازمان‌های بزرگ و سابقه تدریس دانشگاهی دارند.</p>
       </div>
+      <div class="t-instructor-list">
       <a href="instructors/mohammadreza-ghoddousi.html" class="t-instructor" data-spot data-cursor data-reveal style="--reveal-delay:120ms">
         <span class="t-portrait">
           <img loading="lazy" src="assets/img/optimized/instructor-ghoddousi.svg" width="200" height="200" alt="دکتر محمدرضا قدوسی" data-instructor-photo="mohammadreza-ghoddousi">
@@ -353,6 +391,18 @@
           <span class="t-more" style="margin-top:14px;">مشاهده پروفایل<svg class="t-icon t-icon--sm" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
         </span>
       </a>
+      <a href="instructors/mehdi-raftari.html" class="t-instructor" data-spot data-cursor data-reveal style="--reveal-delay:180ms">
+        <span class="t-portrait">
+          <img loading="lazy" src="assets/img/optimized/instructor-raftari.svg" width="200" height="200" alt="دکتر مهدی رفتاری" data-instructor-photo="mehdi-raftari">
+        </span>
+        <span class="t-instructor__body">
+          <h3 data-instructor-name="mehdi-raftari">دکتر مهدی رفتاری</h3>
+          <span class="t-role" data-instructor-role="mehdi-raftari">مدرس مهارت‌های نرم و توسعه مدیران</span>
+          <span class="t-chip" style="margin-top:12px;">۱ دوره · مهارت‌های نرم برای مدیران</span>
+          <span class="t-more" style="margin-top:14px;">مشاهده پروفایل<svg class="t-icon t-icon--sm" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+        </span>
+      </a>
+      </div>
     </div>
   </section>
 
@@ -496,11 +546,17 @@
       </div>
       <nav class="t-footer__col" aria-labelledby="f-courses">
         <h2 id="f-courses">دوره‌ها</h2>
-        <ul><li><a href="courses/ai-applications-for-managers.html">کاربردهای هوش مصنوعی برای مدیران</a></li></ul>
+        <ul>
+          <li><a href="courses/ai-applications-for-managers.html">کاربردهای هوش مصنوعی برای مدیران</a></li>
+          <li><a href="courses/soft-skills-for-managers.html">مهارت‌های نرم برای مدیران</a></li>
+        </ul>
       </nav>
       <nav class="t-footer__col" aria-labelledby="f-instructors">
         <h2 id="f-instructors">مدرسان</h2>
-        <ul><li><a href="instructors/mohammadreza-ghoddousi.html" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></li></ul>
+        <ul>
+          <li><a href="instructors/mohammadreza-ghoddousi.html" data-instructor-name="mohammadreza-ghoddousi">دکتر محمدرضا قدوسی</a></li>
+          <li><a href="instructors/mehdi-raftari.html" data-instructor-name="mehdi-raftari">دکتر مهدی رفتاری</a></li>
+        </ul>
       </nav>
       <div class="t-footer__col">
         <h2>سازمان</h2>

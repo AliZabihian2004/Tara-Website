@@ -5,15 +5,18 @@
   var IMG = "assets/img/optimized/";
 
   var INSTRUCTORS = {
-    "mohammadreza-ghoddousi": "دکتر محمدرضا قدوسی"
+    "mohammadreza-ghoddousi": "دکتر محمدرضا قدوسی",
+    "mehdi-raftari": "دکتر مهدی رفتاری"
   };
 
   var INSTRUCTOR_PHOTOS = {
-    "mohammadreza-ghoddousi": "instructor-ghoddousi.svg"
+    "mohammadreza-ghoddousi": "instructor-ghoddousi.svg",
+    "mehdi-raftari": "instructor-raftari.svg"
   };
 
   var COURSES = {
-    "ai-applications-for-managers": { title: "کاربردهای هوش مصنوعی برای مدیران", image: "course-ai.webp", instructors: ["mohammadreza-ghoddousi"] }
+    "ai-applications-for-managers": { title: "کاربردهای هوش مصنوعی برای مدیران", image: "course-ai.webp", instructors: ["mohammadreza-ghoddousi"] },
+    "soft-skills-for-managers": { title: "مهارت‌های نرم برای مدیران", image: "course-leadership.webp", instructors: ["mehdi-raftari"] }
   };
 
   var F = window.TaraForm;

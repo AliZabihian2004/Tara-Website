@@ -409,6 +409,7 @@ html:not(.motion) .t-step__card { opacity: 1; }
 
 /* Instructors */
 .t-split--center { align-items: center; }
+.t-instructor-list { flex: 1.4 1 420px; min-width: 0; display: grid; gap: 24px; }
 body.t-page .t-instructor {
   flex: 1.4 1 420px; min-width: 0; position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; padding: 40px;
   border-radius: 24px; background: var(--t-raised); border: 1px solid var(--t-rule); color: inherit; text-decoration: none;
@@ -531,6 +532,7 @@ body.t-page .t-glass__person:hover { color: var(--t-gold-soft); }
 .t-audience li > span { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--t-gold-subtle); color: var(--t-gold-ink); flex-shrink: 0; }
 .t-audience svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .t-modules { border-top: 1px solid var(--t-rule); }
+.t-modules__group { margin: 8px 0 -8px; font-size: 18px; font-weight: 700; color: var(--t-gold-ink); }
 .t-module { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 22px 4px; border-bottom: 1px solid var(--t-rule); }
 .t-module::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 1px; background: var(--t-gold); transform-origin: right; transform: scaleX(0); transition: transform 450ms var(--t-ease); }
 .t-module .t-outline-num { font-size: 28px; }

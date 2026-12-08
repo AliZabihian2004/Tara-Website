@@ -5,6 +5,7 @@ Keep in sync with COURSES in assets/js/course-request.js.
 
 INSTRUCTORS = {
     "mohammadreza-ghoddousi": "دکتر محمدرضا قدوسی",
+    "mehdi-raftari": "دکتر مهدی رفتاری",
 }
 
 # What an instructor's profile shows until an admin edits it in the panel.
@@ -16,8 +17,14 @@ INSTRUCTOR_DEFAULTS = {
         # Shown until a photo is uploaded; a file in assets/img/optimized/
         "photo": "instructor-ghoddousi.svg",
     },
+    "mehdi-raftari": {
+        "role": "مدرس مهارت‌های نرم و توسعه مدیران",
+        "intro": "مدرس دوره «مهارت‌های نرم برای مدیران» در آکادمی تارا.",
+        "photo": "instructor-raftari.svg",
+    },
 }
 
 COURSES = {
     "ai-applications-for-managers": {"title": "کاربردهای هوش مصنوعی برای مدیران", "instructors": ["mohammadreza-ghoddousi"]},
+    "soft-skills-for-managers": {"title": "مهارت‌های نرم برای مدیران", "instructors": ["mehdi-raftari"]},
 }

@@ -6,17 +6,20 @@
 
   var INSTRUCTORS = {
     "mohammadreza-ghoddousi": "دکتر محمدرضا قدوسی",
-    "mehdi-raftari": "دکتر مهدی رفتاری"
+    "mehdi-raftari": "دکتر مهدی رفتاری",
+    "datis-khajeheian": "دکتر داتیس خواجه‌ئیان"
   };
 
   var INSTRUCTOR_PHOTOS = {
     "mohammadreza-ghoddousi": "instructor-ghoddousi.svg",
-    "mehdi-raftari": "instructor-raftari.svg"
+    "mehdi-raftari": "instructor-raftari.svg",
+    "datis-khajeheian": "instructor-khajeheian.svg"
   };
 
   var COURSES = {
     "ai-applications-for-managers": { title: "کاربردهای هوش مصنوعی برای مدیران", image: "course-ai.webp", instructors: ["mohammadreza-ghoddousi"] },
-    "soft-skills-for-managers": { title: "مهارت‌های نرم برای مدیران", image: "course-leadership.webp", instructors: ["mehdi-raftari"] }
+    "soft-skills-for-managers": { title: "مهارت‌های نرم برای مدیران", image: "course-leadership.webp", instructors: ["mehdi-raftari"] },
+    "five-leadership-competencies": { title: "شایستگی‌های پنج‌گانه رهبری در سازمان", image: "hero-group-lobby.webp", instructors: ["datis-khajeheian"] }
   };
 
   var F = window.TaraForm;
